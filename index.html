@@ -377,6 +377,30 @@ function tree(x,y,s,c){R(x-3*s,y-26*s,6*s,26*s,'#4a2f42');R(x-3*s,y-26*s,2*s,26*
   for(const[a,b,r]of[[-13,-32,11],[12,-31,11],[0,-42,14],[-2,-30,12]])ball(x+a*s,y+b*s,r*s,r*.8*s,c[0],c[1],c[2])}
 function flower(x,y,c){R(x,y-4,1,4,'#4f8a4c');R(x-1,y-6,3,3,c);R(x,y-5,1,1,'#fff3d9')}
 function shroom(x,y,c,s=1){R(x-1,y-3*s,2+s,3*s,'#f4e4c8');E(x+.5,y-3*s,3*s,2*s+1,c,-9,0);R(x-1,y-4*s-1,1,1,'#fff')}
+// cama da cela: estrado de ferro preso na parede por correntes, colchão listrado e cobertor rasgado
+function camaDePreso(X,Y){const O='#120f24';
+  // dias contados na parede
+  for(const[x,y,n]of[[4,-52,5],[16,-52,5],[4,-43,5],[16,-43,5],[28,-43,3]]){for(let i=0;i<Math.min(4,n);i++)R(X+x+i*2,Y+y+(i&1),1,6,'#7a7a9c');if(n>4)L(X+x-1,Y+y+5,X+x+8,Y+y+1,'#9a9ab8')}
+  // correntes e argolas
+  const corrente=(x0,y0,x1,y1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)R(X+lerp(x0,x1,i/n)-1,Y+lerp(y0,y1,i/n)-1,3,3,O);for(let i=0;i<=n;i++)R(X+lerp(x0,x1,i/n),Y+lerp(y0,y1,i/n),1,1,i%3?'#aab4cc':'#525a80')};
+  corrente(6,-31,2,-13);corrente(41,-31,46,-13);for(const x of[6,41]){E(X+x,Y-32,3,3,O);E(X+x,Y-32,2,2,'#7c86a8');R(X+x,Y-32,1,1,O)}
+  // sombra embaixo e bola de ferro com a algema aberta
+  R(X,Y-10,49,9,'#15142b');R(X+2,Y-1,46,1,'#0d0c1e');
+  for(let i=0;i<13;i++)R(X+36+i,Y-2+(i%4<2?0:-1),2,2,i%2?'#aab4cc':'#525a80');E(X+32,Y-5,5,5,O);E(X+32,Y-5,4,4,'#4b4f74');E(X+31,Y-6,2,2,'#8c98b8');R(X+30,Y-8,1,1,'#fff');
+  R(X+50,Y-6,1,5,'#cfd6e6');R(X+51,Y-1,4,1,'#aab4cc');R(X+51,Y-7,3,1,'#cfd6e6');R(X+55,Y-3,1,2,'#aab4cc');
+  // caneca de lata
+  R(X+6,Y-6,7,6,O);R(X+7,Y-5,5,5,'#7c86a8');R(X+7,Y-5,1,5,'#cfd6e6');R(X+12,Y-4,2,3,'#7c86a8');
+  // estrado de ferro, com ferrugem e rebites
+  R(X-1,Y-14,51,5,O);R(X,Y-13,49,3,'#66708f');R(X,Y-13,49,1,'#a9b3cc');for(const[x,w]of[[8,4],[17,3]])R(X+x,Y-12,w,2,'#a5613e');for(const x of[2,46])R(X+x,Y-12,1,1,'#e8eef8');
+  // colchão fino e listrado
+  R(X,Y-20,49,7,O);R(X+1,Y-19,47,6,'#d8cfb8');R(X+1,Y-19,47,1,'#f6f0e0');R(X+1,Y-14,47,1,'#a89f8a');for(let i=3;i<47;i+=4)R(X+1+i,Y-18,1,5,'#7d87a5');R(X+16,Y-17,2,2,'#b79a6c');
+  // travesseiro murcho com remendo, encostado no colchão
+  R(X+2,Y-25,13,1,O);R(X+1,Y-24,1,5,O);R(X+15,Y-24,1,5,O);R(X+2,Y-24,13,5,'#f1ead8');R(X+2,Y-24,13,1,'#fffdf4');R(X+2,Y-20,13,1,'#bdb196');R(X+7,Y-23,1,3,'#d8cfb8');R(X+10,Y-23,3,2,'#c9505a');R(X+9,Y-23,1,1,'#7d2c40');R(X+13,Y-22,1,1,'#7d2c40');
+  // cobertor listrado de presidiário, rasgado, caindo para a frente
+  const cai=[9,9,10,12,13,13,11,10,10,12,14,14,13,11,10,9,10,12,12,11,10,13,14,13,11,10,11,12,10];
+  cai.forEach((h,i)=>{const x=X+20+i,t=Y-21-(i>5&&i<19?1:0);R(x,t-1,1,h+3,O)});R(X+49,Y-21,1,11,O);
+  cai.forEach((h,i)=>{const x=X+20+i,t=Y-21-(i>5&&i<19?1:0),d=i%7===6||!i;for(let q=0;q<=h;q++){const e=(q>>1)&1;R(x,t+q,1,1,!q?'#f4f0fa':e?(d?'#2a2844':'#3d3b5c'):(d?'#9a95b0':'#d6d1e2'))}});
+  R(X+37,Y-17,5,5,'#a5613e');R(X+37,Y-17,5,1,'#d08a5c');for(const[x,y]of[[36,-16],[42,-14],[39,-12]])R(X+x,Y+y,1,1,'#fff3d9')} // remendo
 function decor(){
   const lv=['#4c8b62','#7db866','#2f5f58'],pk=['#d9808c','#f6b0a4','#a3576f'],or=['#d98a4a','#f3bb68','#a35a45'];
   tree(57*T,26*T,1.5,pk);tree(68*T,26*T,1,lv);tree(106*T+8,26*T,1.3,lv);tree(115*T,24*T,1,or);tree(134*T+8,26*T,1.7,pk);tree(127*T,23*T,1,lv);
@@ -390,8 +414,7 @@ function decor(){
   for(const x of[5,16,21,38])if(x<41){const y=25*T+4;R(x*T,y,18,22,'#1a1226');R(x*T+2,y+2,14,18,'#7f9ac4');R(x*T+2,y+2,14,6,'#b9c8dd');for(let i=0;i<3;i++)R(x*T+4+i*5,y+2,1,18,'#1a1226')}
   for(const x of[78,85,92]){const X=x*T,y=16*T;R(X,y,26,60,'#1a1226');E(X+13,y+2,13,10,'#1a1226');R(X+3,y+4,20,54,'#e5a070');R(X+3,y+4,20,18,'#f7d58a');R(X+3,y+40,20,18,'#a3576f');R(X+12,y,2,60,'#1a1226');R(X,y+24,26,2,'#1a1226');E(X+13,y+14,5,5,'#fff3d9')}
   for(const x of[74,97])banner(x*T,17*T);
-  // colchões de palha
-  R(3*T+4,30*T-5,34,5,'#d9a95c');R(3*T+4,30*T-5,34,2,'#f3d58a');R(3*T+4,30*T-9,10,5,'#f4e4c8');
+  camaDePreso(3*T+2,30*T);
   for(const l of lamps){R(l.x-1,l.y+8,3,15,'#1a1226');R(l.x,l.y+8,1,15,'#6e4034');R(l.x-4,l.y-1,9,10,'#1a1226');R(l.x-3,l.y,7,8,'#ffd76e');R(l.x-1,l.y+2,3,4,'#fff3d9');R(l.x-3,l.y-3,7,2,'#1a1226')}
   for(const t of torches){R(t.x-1,t.y,3,9,'#6e4034');R(t.x-3,t.y-1,7,3,'#1a1226')}
 }
@@ -832,7 +855,7 @@ function die(){if(isDay()&&boss&&boss.type==='sombra'){P.hp=0;set('dead');S.dead
   P.hp=0;set('dead');slow=.8;S.dead();D.deaths++;drop=D.souls>0?{x:P.safe.x,y:P.safe.y,v:D.souls}:drop;D.souls=0;store();
   setTimeout(()=>big('Você cochilou','Suas fagulhas ficaram onde você caiu'),700);
   setTimeout(()=>fade(()=>{big();wake()}),3300)}
-function wake(){const f=isDay()?(D.fire===4?{x:FIRES[4].x+16,y:26*T}:{x:157*T,y:26*T}):D.fire<0?{x:6*T,y:30*T}:FIRES[D.fire];buildMap();drawWorld();P=newP(f.x+(D.fire<0||isDay()?0:16),f.y);P.inv=1.5;spawn();snap();mode='play'}
+function wake(){const f=isDay()?(D.fire===4?{x:FIRES[4].x+16,y:26*T}:{x:157*T,y:26*T}):D.fire<0?{x:7*T+4,y:30*T}:FIRES[D.fire];buildMap();drawWorld();P=newP(f.x+(D.fire<0||isDay()?0:16),f.y);P.inv=1.5;spawn();snap();mode='play'}
 let fading=false;
 function fade(fn){fading=true;$('fade').style.opacity=1;setTimeout(()=>{fn();$('fade').style.opacity=0;setTimeout(()=>fading=false,200)},380)}
 function strike(a,heavy){const W_=ARMA(),m=P.mira||0,c=Math.cos(m),n=Math.sin(m),an=Math.abs(n),
