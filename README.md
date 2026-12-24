@@ -9,7 +9,8 @@ Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro 
 - Combate com fôlego, rolamento, arrancada, escudo e aparo
 - Fogueiras para salvar, fagulhas que você perde ao morrer e um mapa interligado com atalho e segredos
 - Níveis com pontos para Força, Defesa, Fôlego e Habilidade
-- Mochila com 6 armas, 5 roupas e 4 habilidades, baús e fabricação com lixo
+- Mochila com 7 armas, 9 roupas e 4 habilidades, baús e fabricação com lixo
+- Moedas para juntar e uma lojinha em cada área, com vendedor e item exclusivo próprios
 - Chefes, final e Nova jornada+
 
 ## Controles
