@@ -37,4 +37,4 @@ No celular aparecem botões na tela. Controle de videogame também funciona.
 
 ## Como rodar
 
-É um arquivo só, sem instalação: abra `index.html` no navegador. O progresso fica salvo no próprio navegador.
+É um arquivo só, sem instalação: abra `index.html` no navegador. O progresso fica salvo no próprio navegador, em 3 espaços. Cada um guarda um save automático e um manual (Pausa, Salvar jogo).
