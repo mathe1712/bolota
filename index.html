@@ -32,7 +32,12 @@ button:disabled{opacity:.45;cursor:default}
 #row canvas{width:24px;height:24px;image-rendering:pixelated}
 #boss{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(620px,86%);pointer-events:none;text-shadow:0 2px #1a1020}
 #boss .now{background:#d9863d}#boss .pos{height:7px}#boss .pos .now{background:#fff3d9}
-#fps{position:absolute;right:14px;top:70px;font-size:16px;pointer-events:none;text-shadow:0 2px #1a1020,2px 0 #1a1020,-2px 0 #1a1020}
+/* contador de FPS: plaquinha escura redonda; verde = liso, amarelo = caindo, vermelho = travando */
+#fps{position:absolute;right:12px;top:70px;pointer-events:none;display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:112px;padding:3px 10px 6px;line-height:1;color:#9cf06a;background:#1a1020 padding-box;border:4px solid transparent;border-radius:22px;border-image:var(--fp) 72 fill/22px}
+#fps b{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}#fps span{font-size:16px;font-weight:600;color:#fff3d9}
+#fps.medio{color:#ffd83d}#fps.baixo{color:#ff8272}#fps[hidden]{display:none}
+#stage:has(#title:not([hidden])) #fps{top:auto;bottom:12px}
+@media(orientation:portrait){body.touch #stage #fps{top:auto;bottom:44px;right:10px;min-width:94px;padding:2px 6px 4px}body.touch #stage:has(#title:not([hidden])) #fps{bottom:6px}#fps b{font-size:24px}#fps span{font-size:14px}}
 #tip,#prompt{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;background:#1a1020d9;padding:7px 14px;max-width:min(560px,90%);width:max-content}
 #tip{top:92px}#prompt{bottom:84px}
 b.k{background:var(--ink);color:#1a1020;padding:0 7px;margin:0 2px;font-weight:600}
@@ -226,7 +231,7 @@ body.mira #c{cursor:crosshair}
   <button id="nvB" aria-label="Nível e atributos"><b id="nvN"></b><canvas id="xpC" width="50" height="8"></canvas><em id="nvP"></em></button></div>
   <div id="boss" hidden><span id="bname"></span><div class="bar"><i class="lag"></i><i class="now"></i></div><div class="bar pos"><i class="now"></i></div></div>
   <div id="tip" hidden></div><div id="prompt" hidden></div>
-  <div id="fps" hidden></div>
+  <div id="fps" hidden><b>--</b><span>FPS</span></div>
   <div id="cine" hidden><i></i><i></i><div id="cNome" role="status"><small id="cS"></small><strong id="cN"></strong></div><span id="cP"></span></div>
   <div id="fade"></div>
   <div id="big"><div></div></div>
@@ -2016,7 +2021,7 @@ $('bPlay').onclick=abreSaves;
     document.documentElement.style.setProperty(nome,`url(${c.toDataURL()})`)};
   const roxo=['#1a1020','#8a5a62','#4b2f42','#35203a'],ouro=['#1a1020','#fff3b0','#ffcf4a','#e0a030'];
   quadro('--bn',14,1,...roxo);quadro('--ba',14,1,...ouro);quadro('--mn',12,1,...roxo);quadro('--ma',12,1,...ouro);quadro('--ms',12,1,'#ffffff',...ouro.slice(1));
-  quadro('--pn',22,2,'#1a1020','#8a5a55','#3a2536');quadro('--mh',12,1,'#ffffff','#b98a92','#6e4a62','#4b2f42');quadro('--bx',12,1,'#1a1020','#ff8a7a','#d9403a','#a82c34');quadro('--bv',12,1,'#ffffff','#ffb0a0','#f2605a','#c43c42');
+  quadro('--pn',22,2,'#1a1020','#8a5a55','#3a2536');quadro('--fp',12,1,'#1a1020','#8a5a55','#2a1a2c');quadro('--mh',12,1,'#ffffff','#b98a92','#6e4a62','#4b2f42');quadro('--bx',12,1,'#1a1020','#ff8a7a','#d9403a','#a82c34');quadro('--bv',12,1,'#ffffff','#ffb0a0','#f2605a','#c43c42');
   const nv=$('title').querySelector('nav');[...nv.children].forEach((b,i)=>b.style.setProperty('--i',i));
   for(const[n,sel]of[[nv,'button'],[$('menu'),'.redondo .opts button']]){
     const alvo=e=>{const b=e.target.closest(sel);return b&&!b.disabled?b:null},marca=b=>{n.querySelectorAll('.on').forEach(q=>q.classList.remove('on'));b.classList.add('on')};
@@ -2075,7 +2080,7 @@ function frame(t){requestAnimationFrame(frame);
   while(acc>=F60-.0004&&n++<6){pad();if(fine)mark();step(F60);acc-=F60}if(acc>F60)acc=0;
   if(fine)drawAt(clamp(acc/F60,0,1));else draw();
   if(mode!=='title')hud();if(talkQ)talkQ.loja?(portN=(portN+1)%3)===0&&$('ljP')&&drawPort($('ljP').getContext('2d')):drawPort();if(mode==='title'&&(!LOGO.m||time-LOGO.t0<2||(LOGO.n=!LOGO.n)))desenhaLogo();if(mode==='inv')drawPrev();if(mode==='title'&&!$('menu').hidden&&(portN=(portN+1)%4)===0&&$('svX'))retratos();music();
-  fpsN++;if(t-fpsT>=500){if(OPT.cnt)setT('fps',Math.round(fpsN*1000/(t-fpsT))+' FPS');fpsN=0;fpsT=t}}
+  fpsN++;if(t-fpsT>=500){if(OPT.cnt){const n=Math.round(fpsN*1000/(t-fpsT)),q=n/Math.min(OPT.cap||60,60),e=$('fps'),c=q>.88?'':q>.55?'medio':'baixo';e.firstChild.textContent=n;if(e.className!==c)e.className=c}fpsN=0;fpsT=t}}
 // ícones do HUD
 {g=$('icTea').getContext('2d');E(5,7,5,4,'#1a1226');E(5,7,4,3,'#a9e4e0');R(9,5,2,4,'#1a1226');R(2,5,6,2,'#a8683f');R(4,1,1,2,'#fff3d9');R(6,0,1,3,'#fff3d9');g=$('icCoin').getContext('2d');E(6,6,5,6,'#6e3d30');E(6,6,4,5,'#ffcf4a');E(5,5,2,3,'#fff3a8');g=$('icSpark').getContext('2d');E(6,7,5,5,'#1a1226');E(6,7,4,4,'#f59a4c');E(6,8,2,2,'#fff0b0');R(5,0,2,4,'#f59a4c');g=ctx}
 if(isTouch()){document.body.classList.add('touch');$('touch').hidden=false}
