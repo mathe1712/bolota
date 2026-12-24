@@ -863,7 +863,7 @@ function baronFall(b){ganhaXp(XPDE.barao,b.x-6,b.y-b.h-14,true);b.hp=0;F.bar=1;s
     setTimeout(()=>{ // o Barão era só a casca
       const x=P.x<238*T?P.x+9*T:P.x-9*T;boss=mkBoss('sombra');boss.x=clamp(x,231*T,246*T);P.hp=maxHp();quiet=false;mode='play';entraChefe()},2200)})},2600)}
 // morrer para o Sono é o único caminho
-function fall(){P.flash=0;mode='cut';cutGo=true;quiet=true;setTimeout(()=>{fading=true;$('fade').style.opacity=1},2300);setTimeout(()=>big('Cem anos depois',''),3100);setTimeout(()=>{big();setTimeout(endPro,700)},5700)}
+function fall(){P.flash=0;mode='cut';cutGo=true;quiet=true;setTimeout(()=>{fading=true;$('fade').style.opacity=1},2300);setTimeout(()=>big('100 anos depois...',''),3100);setTimeout(()=>{big();setTimeout(endPro,700)},5700)}
 function updSombra(b,dt){b.t+=dt;b.an+=dt;b.flash-=dt;b.life=(b.life||0)+dt;nf=Math.max(nf,Math.min(.8,b.life));b.pos=0;b.hp=b.max;
   const dx=P.x-b.x,go=s=>{b.st=s;b.t=0;b.did=0},hard=1+Math.min(1,b.life/25);
   if(P.st==='dead')return;
