@@ -115,9 +115,10 @@ body.cena #touch,body.cena #fps{visibility:hidden}
 #menu .opts button{display:flex;justify-content:space-between;gap:12px}
 #menu dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px;font-size:16px}
 #menu dt{color:var(--edge)}#menu dd{margin:0}
-#title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:5cqh 16px 4cqh}
-#title h1{margin:0;font-size:clamp(34px,7.5cqw,76px);line-height:.98;font-weight:700;color:#ffe3a6;--o:#1a1020;--b:#a8493c;text-shadow:0 1px var(--b),0 2px var(--b),0 3px var(--b),0 4px var(--b),0 5px var(--b),0 6px var(--b),0 7px var(--b),-3px -3px var(--o),0px -3px var(--o),3px -3px var(--o),-3px 0px var(--o),0px 0px var(--o),3px 0px var(--o),-3px 3px var(--o),0px 3px var(--o),3px 3px var(--o),-3px 6px var(--o),0px 6px var(--o),3px 6px var(--o),-3px 10px var(--o),0px 10px var(--o),3px 10px var(--o);max-width:14em}
-#title p{margin:24px auto 0;max-width:34em;width:fit-content;color:#fff;background:#1a1020;padding:6px 16px;font-size:19px}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:2cqh 12px 4cqh}
+#title h1{margin:0;font-size:16px;line-height:0}#logo{image-rendering:pixelated;display:block;margin:0 auto;max-width:100%}.so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#title p{text-wrap:balance;margin:10px auto 0;max-width:42em;width:fit-content;color:#fff3d9;background:#1a1020e0;border-radius:22px;padding:7px 20px 8px;font-size:clamp(17px,1.72cqw,28px);line-height:1.25}
+.anim #title p{animation:nomeSobe .4s 1.25s ease-out backwards}
 #title nav{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 /* botões da capa: moldura redonda desenhada em pixels (--bn normal, --ba amarela) */
 #title nav button{position:relative;font-size:clamp(23px,2.4cqw,36px);line-height:1.1;color:#fff;text-align:center;min-height:2.36em;padding:.5em 1.25em .6em;background:#4b2f42 padding-box;box-shadow:none;border:4px solid transparent;border-radius:1.12em;border-image:var(--bn) 84 fill/1.08em;transition:scale .14s ease-out}
@@ -128,10 +129,9 @@ body.cena #touch,body.cena #fps{visibility:hidden}
 @keyframes capaEntra{0%{scale:.2;opacity:0}70%{scale:1.1;opacity:1}100%{scale:1;opacity:1}}
 @keyframes capaBoia{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @keyframes capaQuica{0%{scale:1}35%{scale:1.13 1.01}65%{scale:1.03 1.12}100%{scale:1.06}}
-body.day #title h1{color:#fff7d6;--o:#4a1f36;--b:#e2574c}
-body.day #title p{background:#4a1f36}
+body.day #title p{background:#4a1f36e6}
 body.day #stC,body.day #sTea,body.day #sSou,body.day #boss .pos{display:none}
-@container (max-width:560px){#title nav{gap:12px}#title nav button{font-size:21px;padding:.5em 1em .6em}#title p{margin-top:16px!important;font-size:16px!important}}
+@container (max-width:560px){#title nav{gap:12px}#title nav button{font-size:21px;padding:.5em 1em .6em}#title p{margin-top:12px!important;font-size:16px!important}}
 #menu .row{display:grid;gap:4px;margin-bottom:10px}
 #menu.larga{width:min(780px,94%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:0 24px;align-items:start}#menu.larga h2{grid-column:1/-1;margin-bottom:10px}#menu.larga .opts{grid-column:2;grid-row:2/span 2}
 @media(max-width:680px){#menu.larga{grid-template-columns:minmax(0,1fr)}#menu.larga .opts{grid-column:1;grid-row:2;margin-bottom:16px}}
@@ -228,7 +228,7 @@ body.mira #c{cursor:crosshair}
   <div id="loot"></div><div id="got" class="panel" hidden></div>
   <div id="talk" class="panel" hidden><canvas id="port" width="64" height="64"></canvas><div><strong id="tkN"></strong><p><span id="tkA"></span><i id="tkB"></i></p><small id="tkC"></small></div></div>
   <div id="title">
-    <div><h1 id="tH">As Aventuras de Bolota</h1><p id="tP">O Barão Fuligem roubou a brasa da vila. Corra, pule e traga ela de volta!</p></div>
+    <div><h1><canvas id="logo" aria-hidden="true"></canvas><span class="so" id="tH">As Aventuras de Bolota</span></h1><p id="tP">O Barão Fuligem roubou a brasa da vila. Corra, pule e traga ela de volta!</p></div>
     <nav><button id="bPlay">Jogar</button><button id="bOpt">Opções</button><button id="bHelp">Controles</button></nav>
   </div>
 </div>
@@ -237,7 +237,7 @@ body.mira #c{cursor:crosshair}
 #touch button{position:absolute;pointer-events:auto;width:58px;height:58px;padding:0;text-align:center;font-size:14px;border-radius:14px;background:#4b2f42cc;touch-action:none}
 body:has(#title:not([hidden])) #touch{visibility:hidden}body.touch #boss{bottom:auto;top:96px}body.touch #tip{top:150px}
 @media(orientation:portrait){body.touch #stage{height:62%}body.touch #touch{height:36%}body.touch #boss{top:auto;bottom:10px}body.touch #tip{top:96px;font-size:15px}}
-@media(max-height:480px){#title{padding:12px}#tip{top:84px;font-size:15px}}
+@media(max-height:480px){#title{padding:4px 12px 10px}#title p{margin-top:4px;padding:3px 16px 4px;font-size:16px}#tip{top:84px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 <div id="touch" hidden>
@@ -1057,6 +1057,86 @@ function cenaTras(){const C=CN,t=C.t;for(const e of[C.o,C.a])if(e.x<16.8*T){if(e
 function desenhaChaveCena(){const C=CN;if(C.t>7.7){chaveNoChao(entre(C.t,9.9,10.5));if(C.t>10.4&&C.t<11.1)brilho(9*T-5,30*T-9,Math.round(Math.sin((C.t-10.4)/.7*Math.PI)*7))}else desenhaChave(C.cx,C.cy,C.rot)}
 function cenaFrente(){if(CN.t<11.8)cobertorDaBolota();if(CN.t>11.35&&CN.t<11.85)balao(P.x-4,P.y-28,'!')}
 function fimCena(natural){if(!CN)return;CN=null;cv.style.transform='';cvR=null;shake=0;P=newP(7*T+4,30*T);for(const k in buf_)buf_[k]=undefined;mode='play';document.body.classList.remove('cena');const e=$('cine');e.classList.remove('on');setTimeout(()=>{if(!IN&&!CN)e.hidden=true},380);if(!natural){big();snap()}}
+/* ================= logotipo da capa =================
+   Letras montadas ponto a ponto. O segundo O é a própria Bolota, o primeiro guarda a brasa (à noite) ou uma flor (na vila), e à noite o T é a espada dela. */
+const LOGO={w:226,h:84,t0:0,m:null},GL={
+ a:['.#####.','.....##','.######','##...##','##...##','##...##','##..###','.###.##'],e:['.#####.','##...##','##...##','#######','##.....','##.....','##...##','.#####.'],
+ s:['.######','##.....','##.....','.#####.','.....##','.....##','.....##','######.'],v:['##...##','##...##','##...##','##...##','.##.##.','.##.##.','..###..','..###..'],
+ n:['##.###.','###..##','##...##','##...##','##...##','##...##','##...##','##...##'],u:['##...##','##...##','##...##','##...##','##...##','##...##','##..###','.###.##'],
+ r:['##.###','###...','##....','##....','##....','##....','##....','##....'],m:['#########.','##..##..##','##..##..##','##..##..##','##..##..##','##..##..##','##..##..##','##..##..##'],
+ t:['.##..','.##..','#####','.##..','.##..','.##..','.##..','.##..','.##..','..###'],d:['.....##','.....##','.....##','.###.##','##..###','##...##','##...##','##...##','##...##','##..###','.###.##'],
+ l:['##','##','##','##','##','##','##','##','##','##','##'],i:['##','##','..','##','##','##','##','##','##','##','##'],
+ A:['...##...','..####..','..####..','.##..##.','.##..##.','.##..##.','.######.','.######.','##....##','##....##','##....##'],
+ B:['######..','##...##.','##...##.','##...##.','######..','#######.','##....##','##....##','##....##','##....##','#######.'],
+ 'Ú':['....##..','...##...','........','##....##','##....##','##....##','##....##','##....##','##....##','##....##','##....##','##....##','##....##','.######.']};
+const LEAF=['......##.','...#####.','..###h##.','.###h###.','.##h####.','###h###..','##h###...','#h##.....','h........'];
+const PALETA={
+ dia:{f:['#fffbe6','#fff0b0','#ffe17a','#ffcf4a','#ffb23e','#f7903e'],luz:'#ffffff',e:['#d9503f','#b8364a','#8a2440'],o:'#4a1f36',h:'#fff8ea',fx:['#4f9a4c','#7cc25c','#2f6b45','#1f4a38'],fl:['#6fb84e','#a4dc6a','#3f8a46']},
+ noite:{f:['#fff6cf','#ffe88e','#ffcf4a','#ffa63c','#f2743a','#d9482f'],luz:'#fffbe8',e:['#a8342f','#7d2338','#54193a'],o:'#1a1020',h:'#c4522f',fx:['#b8324a','#e2574c','#7d2440','#4a1530'],fl:['#d9742f','#f2a84a','#a8432f']}};
+const tela=(w,h,f)=>{const c=mk(w,h),q=c.getContext('2d');f&&f(q);return c};
+// de um desenho pronto tira o lado de baixo (espessura), o contorno e a borda de fora
+function camadas(face,ext,P_,mg=0){const w=face.width,h=face.height,d=face.getContext('2d').getImageData(0,0,w,h).data,on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>120,M=5,W2=w+M*2,H2=h+M*2+ext;
+  const ex=(x,y)=>{for(let k=0;k<=ext;k++)if(on(x,y-k)&&(!k||y-k>=mg))return k;return-1},g_=new Int8Array(W2*H2).fill(-1);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++)g_[y*W2+x]=ex(x-M,y-M);
+  const perto=(x,y,q)=>{const n=Math.ceil(q);for(let b=-n;b<=n;b++)for(let a=-n;a<=n;a++)if(a*a+b*b<=q*q){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<W2&&Y<H2&&g_[Y*W2+X]>=0)return true}return false};
+  const pinta=f=>tela(W2,H2,q=>{for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const c=f(x,y);if(c){q.fillStyle=c;q.fillRect(x,y,1,1)}}});
+  return{f:face,M,l:pinta((x,y)=>{const k=g_[y*W2+x];return k>0?P_.e[k<=1?0:k<ext?1:2]:''}),o:pinta((x,y)=>perto(x,y,2.3)?P_.o:''),h:pinta((x,y)=>perto(x,y,3.6)?P_.h:'')}}
+function letraG(w,h,P_,des,cor){const m=tela(w,h,q=>{q.fillStyle=q.strokeStyle='#000';q.lineJoin='round';des(q)}),d=m.getContext('2d').getImageData(0,0,w,h).data,on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>125,n=P_.f.length;
+  return tela(w,h,q=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!on(x,y))continue;let c=cor&&cor(x,y,on);if(!c){const v=y/h*n,b=v%1,k=Math.min(n-1,Math.floor(v)+(b>.72&&(x+y)&1?1:0));c=P_.f[k];
+    if(!on(x,y-1)||!on(x-1,y))c=mist(P_.f[Math.max(0,k-1)],P_.luz,.6);else if(!on(x,y+1)||!on(x+1,y))c=mist(P_.f[Math.min(n-1,k+1)],P_.e[0],.4);else if(!on(x-3,y)&&on(x-2,y)&&y>4&&y<13&&on(x,y-3))c=P_.luz}
+    q.fillStyle=c;q.fillRect(x,y,1,1)}})}
+const rr=(q,x,y,w,h,a)=>{q.beginPath();q.roundRect?q.roundRect(x,y,w,h,a):q.rect(x,y,w,h);q.fill()},fura=(q,f)=>{q.globalCompositeOperation='destination-out';f();q.globalCompositeOperation='source-over'},oval=(q,x,y,a,b)=>{q.beginPath();q.ellipse(x,y,a,b,0,0,7);q.fill()};
+function montaLogo(noite){const P_=noite?PALETA.noite:PALETA.dia,H_=36,L_=[];const add=(w,face,dy=0,mg=0)=>L_.push({w,dy,...camadas(face,5,P_,mg)});
+  add(29,letraG(29,H_,P_,q=>{rr(q,0,0,26,20,[4,9,9,4]);rr(q,0,15,29,21,[4,10,10,4]);fura(q,()=>{rr(q,10,8,7,5,2.5);rr(q,10,22,9,6,3)})}));
+  add(33,letraG(33,H_,P_,q=>{oval(q,16.5,18,16.5,18);fura(q,()=>oval(q,16.5,18,8,9.5))}));
+  add(24,letraG(24,H_,P_,q=>{rr(q,0,0,11,H_,4);rr(q,0,25,24,11,4)}));
+  // a Bolota: rosto redondo e chapéu de bolota
+  add(35,tela(35,46,q=>{const g0=g;g=q;q.translate(17,46);ball(0,-16,15,16,'#ffe9c4','#fff8e4','#e0b48a');E(0,-26,17,11,'#6e3d30',-20,1);E(0,-27,17,11,'#a8683f',-20,0);E(-3,-29,13,8,'#c98a4f',-20,-1);
+    for(let y=-36;y<-26;y+=3)for(let x=-14+((y&1)*2);x<15;x+=5)if(Math.abs(x)<16-(-26-y)*.6){R(x,y,2,1,'#8a5236');R(x,y-1,1,1,'#e0a868')}R(-16,-27,33,2,'#6e3d30');R(-2,-42,4,5,'#6e4034');R(-2,-42,2,5,'#9a5f42');R(2,-44,5,3,'#5d9a5a');R(3,-45,3,1,'#8cc65a');
+    R(-12,-11,4,2,'#f2a08a');R(9,-11,4,2,'#f2a08a');g=g0}),-10,26);
+  if(noite)add(31,letraG(31,52,P_,q=>{q.translate(0,12);rr(q,0,0,31,9,4);oval(q,15.5,-8,4,4);q.fillRect(13,-6,5,8);q.beginPath();q.moveTo(9,8);q.lineTo(22,8);q.lineTo(22,31);q.lineTo(15.5,39);q.lineTo(9,31);q.fill()},(x,y,on)=>{y-=12;if(y<-4||y>=9){if(y>=9){return !on(x-1,y)||!on(x+1,y)?'#8794b8':y<11?'#6d789c':x<13?'#eef3ff':x<15?'#cdd7ec':x<17?'#ffffff':x<20?'#aeb9d6':'#96a2c4'}return''}if(y<0)return(y&1)?'#8a5236':'#b57a48';return on(x,y+12-1)&&on(x-1,y+12)?['#fff6cf','#ffe88e','#ffe88e','#ffdc6a','#ffcf4a','#ffcf4a','#ffa63c','#ffa63c','#e8703a'][y]:'#fffbe8'}),-12);
+  else add(31,letraG(31,H_,P_,q=>{rr(q,0,0,31,11,4);rr(q,10,0,11,H_,4)}));
+  add(33,letraG(33,H_,P_,q=>{q.lineWidth=4;q.beginPath();q.moveTo(12,2);q.lineTo(21,2);q.lineTo(31,34);q.lineTo(23.5,34);q.lineTo(21.5,28);q.lineTo(11.5,28);q.lineTo(9.5,34);q.lineTo(2,34);q.closePath();q.fill();q.stroke();fura(q,()=>{q.beginPath();q.moveTo(16.5,10);q.lineTo(20,22);q.lineTo(13,22);q.fill()})}));
+  let x=Math.round((LOGO.w-(L_.reduce((a,l)=>a+l.w,0)+3*5))/2);for(const l of L_){l.x=x;x+=l.w+3}
+  // ramo de folhas com uma bolotinha
+  const ramo=(vira)=>camadas(tela(26,22,q=>{const F=(X,Y,fx,fy,k)=>LEAF.forEach((l,b)=>{for(let a=0;a<9;a++){const c=l[fx?8-a:a];if(c!=='.'){q.fillStyle=c==='h'?P_.fl[1]:b<3?mist(P_.fl[0],P_.fl[1],.45):b>5?P_.fl[2]:P_.fl[0];q.fillRect(X+a,Y+(fy?8-b:b),1,1)}}});
+    if(vira){q.translate(26,0);q.scale(-1,1)}F(0,2,1,0);F(9,0,0,0);F(3,11,1,1);const g0=g;g=q;R(9,11,2,3,'#8a5236');E(14,15,4,4,'#d99a58');E(13,14,2,2,'#f3c27c');E(14,13,5,3,'#8a5236',-3,0);R(13,9,2,2,'#6e4034');g=g0}),0,P_);
+  // faixa com o resto do nome, arqueada
+  const tx=noite?'e a Última Brasa':'As Aventuras de',cols=[];for(const ch of tx){if(ch===' '){for(let i=0;i<4;i++)cols.push([]);continue}const G_=GL[ch],a=G_.length;for(let i=0;i<G_[0].length;i++){const c=[];for(let b=0;b<a;b++)if(G_[b][i]==='#')c.push(11-a+b);cols.push(c)}cols.push([])}cols.pop();
+  const bw=cols.length+20,fw=bw+30,fh=32,A=20,fx=P_.fx,arco=i=>Math.round(Math.pow((i-fw/2)/(bw/2),2)*3);
+  const pano=tela(fw,fh,q=>{const p=(a,b,c,h=1)=>{q.fillStyle=c;q.fillRect(a,b,1,h)};
+    for(let i=0;i<22;i++)for(const l of[0,1]){const X=l?fw-1-i:i,y=arco(15)+5+(i>18?0:0),n=i<6?Math.abs(i-6):0; // pontas dobradas
+      for(let b=0;b<A-3;b++){const m=Math.abs(b-(A-4)/2);if(i<7&&m<(7-i)*1.1)continue;p(X,y+b,b<2?fx[0]:b>A-6?fx[3]:fx[2])}}
+    for(let i=15;i<15+bw;i++){const y=arco(i);p(i,y,fx[0],A);p(i,y,fx[1],2);p(i,y+A-2,fx[2],2);if((i&3)<2){p(i,y+3,fx[1]);p(i,y+A-4,fx[2])}if(i===15||i===14+bw)p(i,y,fx[2],A);
+      const c=cols[i-25];if(c)for(const b of c){p(i,y+5+b,'#fffaf0')}}
+    for(let i=25;i<25+cols.length;i++){const y=arco(i);for(const b of cols[i-25]||[]){const tem=(a,z)=>{const c=cols[a-25];return c&&c.includes(z-arco(a)+y)};if(!tem(i,b+1))p(i,y+6+b,fx[3]);if(b>7)p(i,y+5+b,noite?'#ffdf9a':'#fff0c0')}}});
+  LOGO.m={noite,L:L_,P_,r1:ramo(false),r2:ramo(true),fita:camadas(pano,0,P_),fw,arco};LOGO.c=tela(LOGO.w,LOGO.h)}
+let olhoLogo={x:0,y:0};$('title').addEventListener('mousemove',e=>{const b=$('logo').getBoundingClientRect();olhoLogo={x:clamp((e.clientX-b.left-b.width*.56)/b.width*4,-1,1),y:clamp((e.clientY-b.top-b.height*.5)/b.height*2,-1,1)}});
+function medeLogo(){const e=$('stage'),c=$('logo'),d=devicePixelRatio||1,k=Math.max(1,Math.floor(Math.min(e.clientWidth*.97/LOGO.w,e.clientHeight*.445/LOGO.h)*d))/d,v=LOGO.w*k+'px';if(c.style.width!==v){c.style.width=v;c.style.height=LOGO.h*k+'px'}}
+const quica=u=>{if(u<=0)return 0;if(u>=1)return 1;const n=7.5625,d=2.75;return u<1/d?n*u*u:u<2/d?n*(u-=1.5/d)*u+.75:u<2.5/d?n*(u-=2.25/d)*u+.9375:n*(u-=2.625/d)*u+.984};
+function desenhaLogo(){const noite=!isDay(),c=$('logo');if(!LOGO.m||LOGO.m.noite!==noite){montaLogo(noite);c.width=LOGO.w;c.height=LOGO.h;LOGO.t0=time}medeLogo();
+  const m=LOGO.m,mexe=OPT.anim,t=mexe?time-LOGO.t0:99,q=c.getContext('2d'),g0=g,tp=noite?15:32,sobe=(i)=>[4,1,0,0,1,4][i];q.clearRect(0,0,LOGO.w,LOGO.h);
+  const pos=m.L.map((l,i)=>{const u=quica((t-.1-i*.09)/.62),y=tp+sobe(i)+l.dy+Math.round((u-1)*110)+(mexe&&t>1.6?Math.round(Math.sin(t*2.1-i*.7)*1.1):0);return[l.x,i===3&&mexe&&t>2&&t%6<.5?y-Math.round(Math.sin(t%6/.5*Math.PI)*5):y]});
+  // clarão atrás
+  if(noite&&t>.7){const f=mexe?Math.sin(time*9)*1.5+Math.sin(time*5.3):0;g=q;for(const[a,b,k]of[[106,34,.05],[92,28,.06],[76,22,.08]]){q.globalAlpha=k*Math.min(1,(t-.7)*2);E(LOGO.w/2,40,a+f,b+f*.5,'#ff8a3c')}q.globalAlpha=1;g=g0}
+  const uf=mexe?clamp((t-.75)/.4,0,1):1,fy=noite?58:1,fx=Math.round((LOGO.w-m.fw)/2),faixa=()=>{if(uf<=0)return;const F_=m.fita,w=m.fw+F_.M*2,n=Math.max(2,Math.round(w*uf/2)*2),a=(w-n)/2;for(const k of['h','o'])q.drawImage(F_[k],a,0,n,F_[k].height,fx-F_.M+a,fy-F_.M+0,n,F_[k].height);if(n>F_.M*2)q.drawImage(F_.f,a,0,n-F_.M*2,F_.f.height,fx+a,fy,n-F_.M*2,F_.f.height)};
+  if(!noite)faixa();
+  const ur=mexe?quica(clamp((t-1.05)/.35,0,1)):1,folhas=(R_,x,y)=>{if(ur<=.05)return;const w=26,h=22,z=(k,M)=>{const a=(w+M*2)*ur,b=(h+M*2)*ur;q.drawImage(R_[k],Math.round(x+w/2-a/2),Math.round(y+h/2-b/2),Math.round(a),Math.round(b))};z('h',R_.M);z('o',R_.M);z('f',0)};
+  const bal=mexe?Math.round(Math.sin(time*1.6)*1):0,ly=noite?38:55;folhas(m.r1,2,ly+bal);folhas(m.r2,LOGO.w-28,ly-bal);
+  for(const k of['h','o','l'])m.L.forEach((l,i)=>q.drawImage(l[k],pos[i][0]-l.M,pos[i][1]-l.M));
+  // rostos das letras num quadro à parte, para o brilho passar só por cima delas
+  const z=LOGO.c.getContext('2d');z.globalCompositeOperation='source-over';z.clearRect(0,0,LOGO.w,LOGO.h);m.L.forEach((l,i)=>z.drawImage(l.f,pos[i][0],pos[i][1]));
+  if(mexe&&t>1.8){const b=((t-1.8)%4.6)/.75;if(b<1){z.globalCompositeOperation='source-atop';const X=-30+b*(LOGO.w+60);for(let y=0;y<LOGO.h;y++){z.fillStyle='#ffffffb0';z.fillRect(Math.round(X-y*.5),y,9,1);z.fillStyle='#ffffff70';z.fillRect(Math.round(X-y*.5)+12,y,3,1)}}}
+  q.drawImage(LOGO.c,0,0);g=q;
+  // carinha da Bolota
+  {const[x,y]=pos[3],X=x+17,Y=y+46,pisca=mexe&&time%3.3<.13,ox=mexe?Math.round(olhoLogo.x*2):1,oy=mexe?Math.round(olhoLogo.y):0;for(const d of[-1,1]){if(pisca)R(X+d*6-2+ox,Y-16,4,1,'#2a1a2c');else{R(X+d*6-1+ox,Y-20+oy,3,7,'#2a1a2c');R(X+d*6-2+ox,Y-19+oy,5,5,'#2a1a2c');R(X+d*6-1+ox,Y-19+oy,2,2,'#fff')}}R(X-1+ox,Y-9,3,1,'#8a3a3a');R(X-2+ox,Y-10,1,1,'#8a3a3a');R(X+2+ox,Y-10,1,1,'#8a3a3a')}
+  // dentro do primeiro O
+  {const[x,y]=pos[1],X=x+16,Y=y+18;if(noite){const f=mexe?time:0,a=Math.sin(f*11),b=Math.sin(f*7+1);E(X,Y,6,8,'#3a1226');E(X,Y+3,5,4,'#d9482f');E(X+(b>.3?1:0),Y+1,4,5,'#f2743a');R(X-1+(a>0?1:0),Y-6+(b>0?1:0),2,5,'#f2743a');R(X-4,Y-2+(a>0?1:0),1,3,'#f2743a');R(X+3,Y-3-(a>0?1:0),1,3,'#f2743a');E(X,Y+3,3,3,'#ffcf4a');R(X-1+(b>0?1:0),Y-2,2,3,'#ffcf4a');E(X,Y+4,1.6,2,'#fff6cf')}
+   else{for(let i=0;i<6;i++){const a=i*1.047+(mexe?Math.sin(time*.9)*.35:0);E(X+Math.cos(a)*4,Y+Math.sin(a)*4,2.4,2.4,'#fff')}for(let i=0;i<6;i++){const a=i*1.047+(mexe?Math.sin(time*.9)*.35:0);R(X+Math.cos(a)*4,Y+Math.sin(a)*4,1,1,'#ffd9dc')}E(X,Y,2.6,2.6,'#f7903e');E(X-1,Y-1,1.4,1.4,'#ffcf4a')}}
+  if(noite)faixa();
+  // fagulhas subindo à noite, estrelinhas de brilho de dia
+  if(mexe&&t>1.2){if(noite)for(let i=0;i<18;i++){const v=(time*(.22+hash(i,3)*.2)+hash(i,7))%1,X=16+hash(i,Math.floor(time*(.22+hash(i,3)*.2)+hash(i,7)))*194+Math.sin(time*3+i)*3,Y=58-v*60;R(X,Y,v<.5&&i%3===0?2:1,v<.5&&i%3===0?2:1,v<.35?'#fff0b0':v<.7?'#ffb04a':'#d9482f')}
+   for(let i=0;i<3;i++){const n=Math.floor(time*.8+i*.33),v=(time*.8+i*.33)%1,X=18+hash(n,i+11)*190,Y=tp+4+hash(n,i+17)*30,e=Math.round(Math.sin(v*Math.PI)*3);if(e>0){R(X-e,Y,e*2+1,1,'#fff');R(X,Y-e,1,e*2+1,'#fff')}}}
+  g=g0}
 /* ================= apresentação dos chefes =================
    foco: para onde a câmera olha [x, y, zoom]; ev: o que acontece em cada segundo; upd: pose do chefe;
    extra: desenhos em volta dele (0 atrás, 1 na frente); cima: por cima de tudo. A partir da segunda vez, só a versão curta. */
@@ -1848,7 +1928,7 @@ function frame(t){requestAnimationFrame(frame);
   const fine=(!OPT.cap||OPT.cap>60)&&d<.0145;let n=0;
   while(acc>=F60-.0004&&n++<6){pad();if(fine)mark();step(F60);acc-=F60}if(acc>F60)acc=0;
   if(fine)drawAt(clamp(acc/F60,0,1));else draw();
-  if(mode!=='title')hud();if(talkQ)talkQ.loja?(portN=(portN+1)%3)===0&&$('ljP')&&drawPort($('ljP').getContext('2d')):drawPort();if(mode==='inv')drawPrev();if(mode==='title'&&!$('menu').hidden&&(portN=(portN+1)%4)===0&&$('svX'))retratos();music();
+  if(mode!=='title')hud();if(talkQ)talkQ.loja?(portN=(portN+1)%3)===0&&$('ljP')&&drawPort($('ljP').getContext('2d')):drawPort();if(mode==='title'&&(!LOGO.m||time-LOGO.t0<2||(LOGO.n=!LOGO.n)))desenhaLogo();if(mode==='inv')drawPrev();if(mode==='title'&&!$('menu').hidden&&(portN=(portN+1)%4)===0&&$('svX'))retratos();music();
   fpsN++;if(t-fpsT>=500){if(OPT.cnt)setT('fps',Math.round(fpsN*1000/(t-fpsT))+' FPS');fpsN=0;fpsT=t}}
 // ícones do HUD
 {g=$('icTea').getContext('2d');E(5,7,5,4,'#1a1226');E(5,7,4,3,'#a9e4e0');R(9,5,2,4,'#1a1226');R(2,5,6,2,'#a8683f');R(4,1,1,2,'#fff3d9');R(6,0,1,3,'#fff3d9');g=$('icCoin').getContext('2d');E(6,6,5,6,'#6e3d30');E(6,6,4,5,'#ffcf4a');E(5,5,2,3,'#fff3a8');g=$('icSpark').getContext('2d');E(6,7,5,5,'#1a1226');E(6,7,4,4,'#f59a4c');E(6,8,2,2,'#fff0b0');R(5,0,2,4,'#f59a4c');g=ctx}
