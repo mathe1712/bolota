@@ -106,12 +106,20 @@ b.k{background:var(--ink);color:#1a1020;padding:0 7px;margin:0 2px;font-weight:6
 #title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:5cqh 16px 4cqh}
 #title h1{margin:0;font-size:clamp(34px,7.5cqw,76px);line-height:.98;font-weight:700;color:#ffe3a6;--o:#1a1020;--b:#a8493c;text-shadow:0 1px var(--b),0 2px var(--b),0 3px var(--b),0 4px var(--b),0 5px var(--b),0 6px var(--b),0 7px var(--b),-3px -3px var(--o),0px -3px var(--o),3px -3px var(--o),-3px 0px var(--o),0px 0px var(--o),3px 0px var(--o),-3px 3px var(--o),0px 3px var(--o),3px 3px var(--o),-3px 6px var(--o),0px 6px var(--o),3px 6px var(--o),-3px 10px var(--o),0px 10px var(--o),3px 10px var(--o);max-width:14em}
 #title p{margin:24px auto 0;max-width:34em;width:fit-content;color:#fff;background:#1a1020;padding:6px 16px;font-size:19px}
-#title nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-#title nav button{font-size:22px;color:#fff;padding:10px 24px}
+#title nav{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+/* botões da capa: moldura redonda desenhada em pixels (--bn normal, --ba amarela) */
+#title nav button{position:relative;font-size:clamp(23px,2.4cqw,36px);line-height:1.1;color:#fff;text-align:center;min-height:2.36em;padding:.5em 1.25em .6em;background:#4b2f42 padding-box;box-shadow:none;border:4px solid transparent;border-radius:1.12em;border-image:var(--bn) 84 fill/1.08em;transition:scale .14s ease-out}
+#title nav button.on{z-index:1;color:#1a1020;background-color:#ffcf4a;border-image-source:var(--ba);scale:1.06}
+#title nav button:active{translate:0 4px;scale:1}
+.anim #title nav button{animation:capaEntra .42s calc(.12s + var(--i,0)*80ms) cubic-bezier(.2,.9,.3,1.2) backwards,capaBoia 2.6s calc(.6s + var(--i,0)*.22s) ease-in-out infinite}
+.anim #title nav button.on{animation:capaEntra .42s calc(.12s + var(--i,0)*80ms) cubic-bezier(.2,.9,.3,1.2) backwards,capaQuica .4s ease-out}
+@keyframes capaEntra{0%{scale:.2;opacity:0}70%{scale:1.1;opacity:1}100%{scale:1;opacity:1}}
+@keyframes capaBoia{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes capaQuica{0%{scale:1}35%{scale:1.13 1.01}65%{scale:1.03 1.12}100%{scale:1.06}}
 body.day #title h1{color:#fff7d6;--o:#4a1f36;--b:#e2574c}
 body.day #title p{background:#4a1f36}
 body.day #stC,body.day #sTea,body.day #icSpark,body.day #boss .pos,body:not(.day) #icCoin{display:none}
-@container (max-width:560px){#title nav{gap:6px}#title nav button{font-size:17px!important;padding:8px 12px!important}#title p{margin-top:16px!important;font-size:16px!important}}
+@container (max-width:560px){#title nav{gap:12px}#title nav button{font-size:21px;padding:.5em 1em .6em}#title p{margin-top:16px!important;font-size:16px!important}}
 #menu .row{display:grid;gap:4px;margin-bottom:10px}
 #menu.larga{width:min(780px,94%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:0 24px;align-items:start}#menu.larga h2{grid-column:1/-1;margin-bottom:10px}#menu.larga .opts{grid-column:2;grid-row:2/span 2}
 @media(max-width:680px){#menu.larga{grid-template-columns:minmax(0,1fr)}#menu.larga .opts{grid-column:1;grid-row:2;margin-bottom:16px}}
@@ -172,7 +180,7 @@ body.mira #c{cursor:crosshair}
 <style>
 #touch{position:absolute;inset:auto 0 0 0;height:190px;pointer-events:none}
 #touch button{position:absolute;pointer-events:auto;width:58px;height:58px;padding:0;text-align:center;font-size:14px;border-radius:14px;background:#4b2f42cc;touch-action:none}
-body.touch #boss{bottom:auto;top:96px}body.touch #tip{top:150px}
+body:has(#title:not([hidden])) #touch{visibility:hidden}body.touch #boss{bottom:auto;top:96px}body.touch #tip{top:150px}
 @media(orientation:portrait){body.touch #stage{height:62%}body.touch #touch{height:36%}body.touch #boss{top:auto;bottom:10px}body.touch #tip{top:96px;font-size:15px}}
 @media(max-height:480px){#title{padding:12px}#tip{top:84px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
@@ -1264,7 +1272,7 @@ function uiKey(a){if(a==='mute'){OPT.mute=!OPT.mute;applyOpt();if($('optX')&&!$(
   if(a==='inv'){if(mode==='play'&&P.st!=='dead'&&P.st!=='hurt')openInv();else if(mode==='inv')closeInv();return}
   if(a==='pause'){if(mode==='inv')closeInv();else if(mode==='play'&&P.st!=='dead')pause();else if(mode==='pause')resume();else if(mode==='fire')leave();else if(mode==='title'&&!$('menu').hidden){closeMenu();$('bOpt').focus()}return}
   if(['up','down','left','right'].includes(a)&&mode!=='play'){const box=!$('menu').hidden?$('menu'):!$('title').hidden?$('title'):null;if(!box)return;if(mode==='inv'||box.classList.contains('opc')){nav(box,a);return}
-const b=[...box.querySelectorAll('button:not(:disabled):not([hidden])')],i=b.indexOf(document.activeElement);b[(i+(a==='up'||a==='left'?-1:1)+b.length)%b.length]?.focus()}}
+const b=[...box.querySelectorAll('button:not(:disabled):not([hidden])')];let i=b.indexOf(document.activeElement);if(i<0)i=b.findIndex(q=>q.classList.contains('on'));if(i<0&&(a==='up'||a==='left'))i=0;b[(i+(a==='up'||a==='left'?-1:1)+b.length)%b.length]?.focus()}}
 const CTRL=`<dl><dt>Andar</dt><dd>A D ou setas</dd><dt>Pular</dt><dd>Espaço (segure: mais alto)</dd><dt>Golpe / forte</dt><dd>J / K (ou Z / X, ou clique)</dd><dt>Mirar a arma</dt><dd>Mouse</dd><dt>Escudo e aparo</dt><dd>L ou C (ou botão direito)</dd><dt>Arrancada</dt><dd>Shift</dd><dt>Rolar</dt><dd>Ctrl</dd><dt>Salto com impulso</dt><dd>Shift + Espaço</dd><dt>Tomar chá</dt><dd>Q</dd><dt>Item de cura</dt><dd>R</dd><dt>Habilidade</dt><dd>F</dd><dt>Mochila / nível</dt><dd>I ou Tab / N</dd><dt>Interagir</dt><dd>E</dd><dt>Escada</dt><dd>W S</dd><dt>Pausa / som</dt><dd>Esc / M</dd></dl><p>Controle de videogame também funciona.</p>`;
 /* ---- opções ---- */
 let optBack=null,optMsg='';
@@ -1276,7 +1284,7 @@ const ROWS=()=>[
  ['fmt','Formato da imagem',[['43','4:3'],['wide','Tela inteira']],OPT.fmt,v=>OPT.fmt=v],
  ['fs','Tela cheia do navegador',[[false,'Desligada'],[true,'Ligada']],fsOn(),setFs],
  ['mira','Arma segue o mouse',[[true,'Ligado'],[false,'Desligado']],OPT.mira,v=>OPT.mira=v],
- ['ani','Animação dos diálogos e da mochila',[[true,'Ligada'],[false,'Desligada']],OPT.anim,v=>OPT.anim=v],
+ ['ani','Animação da capa, dos diálogos e da mochila',[[true,'Ligada'],[false,'Desligada']],OPT.anim,v=>OPT.anim=v],
  ['snd','Som',[[false,'Ligado'],[true,'Desligado']],OPT.mute,v=>OPT.mute=v]];
 const FX=id=>`<button id="${id}" class="fx" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i}" y="${i}" width="2" height="1"/><rect x="${7-i}" y="${i}" width="2" height="1"/>`).join('')}<rect x="0" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/></svg></button>`;
 function options(back,focus){if(back)optBack=back;const rows=ROWS(),m=$('menu');m.className='panel opc';
@@ -1357,7 +1365,18 @@ function start(cont){audio();mouse.on=false;if(cont&&save){D={...base(),...save}
   const queda=cont&&!F.pro&&F.bar;if(queda){F=flags0();F.pro=1;D.fire=-1;D.souls=0;drop=null}
   nf=0;coin=0;quiet=false;COINS.forEach((c,i)=>c.got=cont&&isDay()&&D.cg?D.cg[i]:0);if(cont&&isDay())coin=D.coin||0;
   $('title').hidden=true;closeMenu();$('hud').hidden=false;$('pauseB').hidden=$('bagB').hidden=false;fade(()=>{wake();if(queda){store();big('Bolota e a Última Brasa','Cela do Mosteiro');setTimeout(()=>big(),3000);return}if(!cont)big('Vila Bolotinha','Um lindo dia para uma aventura');setTimeout(()=>big(),2200);if(cont&&save.pts===undefined&&D.pts)setTimeout(()=>tipMsg(`Novidade: seus níveis viraram ${D.pts} pontos para distribuir. Abra a tela de nível${isT()?'':' com N'}.`,7),900)})}
-$('bNew').onclick=()=>{if(save&&!$('bNew').dataset.ok){$('bNew').dataset.ok=1;$('bNew').textContent='Apagar o progresso e recomeçar?';return}start(false)};
+$('bNew').onclick=()=>{if(save&&!$('bNew').dataset.ok){$('bNew').dataset.ok=1;$('bNew').textContent='Apagar progresso?';return}start(false)};
+{/* capa: um botão amarelo por vez (mouse, teclado ou controle) */
+  const n=$('title').querySelector('nav'),bs=[...n.children],marca=b=>bs.forEach(q=>q.classList.toggle('on',q===b));
+  const quadro=(borda,luz,cor,som)=>{const R=14,N=29,K=6,c=document.createElement('canvas');c.width=c.height=N*K;const g=c.getContext('2d');
+    const den=(x,y,m)=>{if(x<m||y<m||x>=N-m||y>=N-m)return false;const q=R-m,cx=Math.max(R-x-.5,x+.5-(N-R),0),cy=Math.max(R-y-.5,y+.5-(N-R),0);return cx*cx+cy*cy<=q*q+.4};
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(den(x,y,0)){g.fillStyle=!den(x,y,2)?borda:!den(x,y,3)?(y>N/2+2?som:luz):!den(x,y+3,3)&&y>N/2?som:cor;g.fillRect(x*K,y*K,K,K)}
+    return `url(${c.toDataURL()})`};
+  n.style.setProperty('--bn',quadro('#1a1020','#8a5a62','#4b2f42','#35203a'));n.style.setProperty('--ba',quadro('#1a1020','#fff3b0','#ffcf4a','#e0a030'));
+  bs.forEach((b,i)=>b.style.setProperty('--i',i));
+  n.addEventListener('mousemove',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('on')){marca(b);if(document.hasFocus())b.focus({preventScroll:true})}});
+  n.addEventListener('mouseout',e=>{const b=e.target.closest('button');if(b&&!b.contains(e.relatedTarget)){b.classList.remove('on');if(document.activeElement===b)b.blur()}});
+  n.addEventListener('focusin',e=>marca(e.target));n.addEventListener('focusout',e=>e.target.classList.remove('on'))}
 $('bCont').onclick=()=>start(true);$('bHelp').onclick=()=>menu('<h2>Controles</h2>'+CTRL,[['Fechar','',()=>{closeMenu();$('bNew').focus()}]]);
 $('bOpt').onclick=()=>{audio();options(()=>{closeMenu();$('bOpt').focus()})};
 $('nvB').onclick=()=>{if(mode==='play'&&P.st!=='dead')openInv(null,'nivel');$('nvB').blur()};
