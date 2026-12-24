@@ -6,6 +6,7 @@ Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro 
 
 ## O que tem no jogo
 
+- Primeira fase que ensina os comandos: um campo de treino na vila, com 18 lições, bonecos de palha e porteiras, e o Barão no final
 - Combate com fôlego, rolamento, arrancada, escudo e aparo
 - Fogueiras para salvar, fagulhas que você perde ao morrer e um mapa interligado com atalho e segredos
 - Níveis com pontos para Força, Defesa, Fôlego e Habilidade
