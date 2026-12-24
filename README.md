@@ -1,2 +1,39 @@
-# bolota
-Bolota e a Última Brasa: um soulslike 2D fofinho em pixel art, no navegador
+# Bolota e a Última Brasa
+
+Um soulslike 2D fofinho em pixel art, jogado direto no navegador. Começa como uma aventura ensolarada comum. Não confie nisso.
+
+Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro onde todo mundo caiu num sono encantado.
+
+## O que tem no jogo
+
+- Combate com fôlego, rolamento, arrancada, escudo e aparo
+- Fogueiras para salvar, fagulhas que você perde ao morrer e um mapa interligado com atalho e segredos
+- Níveis com pontos para Força, Defesa, Fôlego e Habilidade
+- Mochila com 6 armas, 5 roupas e 4 habilidades, baús e fabricação com lixo
+- Chefes, final e Nova jornada+
+
+## Controles
+
+| Ação | Tecla |
+|---|---|
+| Andar | A e D, ou setas |
+| Pular | Espaço (segure para ir mais alto) |
+| Golpe / golpe forte | J / K, ou clique para o golpe |
+| Mirar a arma | Mouse |
+| Escudo e aparo | L ou C, ou botão direito |
+| Arrancada | Shift |
+| Rolar | Ctrl |
+| Salto com impulso | Shift + Espaço |
+| Tomar chá | Q |
+| Item de cura | R |
+| Habilidade | F |
+| Mochila / nível | I ou Tab / N |
+| Interagir | E |
+| Subir e descer escada | W e S |
+| Pausa / som | Esc / M |
+
+No celular aparecem botões na tela. Controle de videogame também funciona.
+
+## Como rodar
+
+É um arquivo só, sem instalação: abra `index.html` no navegador. O progresso fica salvo no próprio navegador.
