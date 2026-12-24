@@ -245,7 +245,7 @@ body.mira #c{cursor:crosshair}
   <div id="loot"></div><div id="got" class="panel" hidden></div>
   <div id="talk" class="panel" hidden><canvas id="port" width="64" height="64"></canvas><div><strong id="tkN"></strong><p><span id="tkA"></span><i id="tkB"></i></p><small id="tkC"></small></div></div>
   <div id="title">
-    <div><h1><canvas id="logo" aria-hidden="true"></canvas><span class="so" id="tH">As Aventuras de Bolota</span></h1></div>
+    <div><h1><canvas id="logo" aria-hidden="true"></canvas><span class="so" id="tH">Bolota e a Última Brasa</span></h1></div>
     <nav><button id="bPlay">Jogar</button><button id="bOpt">Opções</button><button id="bHelp">Controles</button></nav>
   </div>
 </div>
@@ -1317,7 +1317,7 @@ function montaLogo(noite){const P_=noite?PALETA.noite:PALETA.dia,H_=36,L_=[];con
 let olhoLogo={x:0,y:0};$('title').addEventListener('mousemove',e=>{const b=$('logo').getBoundingClientRect();olhoLogo={x:clamp((e.clientX-b.left-b.width*.56)/b.width*4,-1,1),y:clamp((e.clientY-b.top-b.height*.5)/b.height*2,-1,1)}});
 function medeLogo(){const e=$('stage'),c=$('logo'),d=devicePixelRatio||1,k=Math.max(1,Math.floor(Math.min(e.clientWidth*.97/LOGO.w,e.clientHeight*.445/LOGO.h)*d))/d,v=LOGO.w*k+'px';if(c.style.width!==v){c.style.width=v;c.style.height=LOGO.h*k+'px'}}
 const quica=u=>{if(u<=0)return 0;if(u>=1)return 1;const n=7.5625,d=2.75;return u<1/d?n*u*u:u<2/d?n*(u-=1.5/d)*u+.75:u<2.5/d?n*(u-=2.25/d)*u+.9375:n*(u-=2.625/d)*u+.984};
-function desenhaLogo(){const noite=!isDay(),c=$('logo');if(!LOGO.m||LOGO.m.noite!==noite){montaLogo(noite);c.width=LOGO.w;c.height=LOGO.h;LOGO.t0=time}medeLogo();
+function desenhaLogo(){const noite=true,c=$('logo');if(!LOGO.m||LOGO.m.noite!==noite){montaLogo(noite);c.width=LOGO.w;c.height=LOGO.h;LOGO.t0=time}medeLogo();
   const m=LOGO.m,mexe=OPT.anim,t=mexe?time-LOGO.t0:99,q=c.getContext('2d'),g0=g,tp=noite?15:32,sobe=(i)=>[4,1,0,0,1,4][i];q.clearRect(0,0,LOGO.w,LOGO.h);
   const pos=m.L.map((l,i)=>{const u=quica((t-.1-i*.09)/.62),y=tp+sobe(i)+l.dy+Math.round((u-1)*110)+(mexe&&t>1.6?Math.round(Math.sin(t*2.1-i*.7)*1.1):0);return[l.x,i===3&&mexe&&t>2&&t%6<.5?y-Math.round(Math.sin(t%6/.5*Math.PI)*5):y]});
   // clarão atrás
@@ -2139,7 +2139,7 @@ function frame(t){requestAnimationFrame(frame);
 if(isTouch()){document.body.classList.add('touch');$('touch').hidden=false}
 function isTouch(){return matchMedia('(pointer:coarse)').matches}
 const night=!!(save&&save.F&&(save.F.pro!==0||save.F.bar));F.pro=night?1:0; // quem já caiu da aventura vê o título verdadeiro
-if(night){D={...base(),...save};arrumaInv();arrumaNivel(save);$('tH').textContent='Bolota e a Última Brasa'}
+if(night){D={...base(),...save};arrumaInv();arrumaNivel(save)}
 document.body.classList.toggle('day',!night);
 buildMap();F.lit[1]=1;drawWorld();P=night?newP(46*T+26,26*T):newP(160*T+10,26*T);P.face=night?-1:1;$('fps').hidden=!OPT.cnt;document.body.classList.toggle('anim',OPT.anim);document.body.classList.toggle('mira',OPT.mira);resize();
 requestAnimationFrame(frame);
