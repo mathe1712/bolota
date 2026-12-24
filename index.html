@@ -117,8 +117,6 @@ body.cena #touch,body.cena #fps{visibility:hidden}
 #menu dt{color:var(--edge)}#menu dd{margin:0}
 #title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:2cqh 12px 4cqh}
 #title h1{margin:0;font-size:16px;line-height:0}#logo{image-rendering:pixelated;display:block;margin:0 auto;max-width:100%}.so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#title p{text-wrap:balance;margin:10px auto 0;max-width:42em;width:fit-content;color:#fff3d9;background:#1a1020e0;border-radius:22px;padding:7px 20px 8px;font-size:clamp(17px,1.72cqw,28px);line-height:1.25}
-.anim #title p{animation:nomeSobe .4s 1.25s ease-out backwards}
 #title nav{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 /* botões da capa: moldura redonda desenhada em pixels (--bn normal, --ba amarela) */
 #title nav button{position:relative;font-size:clamp(23px,2.4cqw,36px);line-height:1.1;color:#fff;text-align:center;min-height:2.36em;padding:.5em 1.25em .6em;background:#4b2f42 padding-box;box-shadow:none;border:4px solid transparent;border-radius:1.12em;border-image:var(--bn) 84 fill/1.08em;transition:scale .14s ease-out}
@@ -129,9 +127,8 @@ body.cena #touch,body.cena #fps{visibility:hidden}
 @keyframes capaEntra{0%{scale:.2;opacity:0}70%{scale:1.1;opacity:1}100%{scale:1;opacity:1}}
 @keyframes capaBoia{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @keyframes capaQuica{0%{scale:1}35%{scale:1.13 1.01}65%{scale:1.03 1.12}100%{scale:1.06}}
-body.day #title p{background:#4a1f36e6}
 body.day #stC,body.day #sTea,body.day #sSou,body.day #boss .pos{display:none}
-@container (max-width:560px){#title nav{gap:12px}#title nav button{font-size:21px;padding:.5em 1em .6em}#title p{margin-top:12px!important;font-size:16px!important}}
+@container (max-width:560px){#title nav{gap:12px}#title nav button{font-size:21px;padding:.5em 1em .6em}}
 #menu .row{display:grid;gap:4px;margin-bottom:10px}
 #menu.larga{width:min(780px,94%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:0 24px;align-items:start}#menu.larga h2{grid-column:1/-1;margin-bottom:10px}#menu.larga .opts{grid-column:2;grid-row:2/span 2}
 @media(max-width:680px){#menu.larga{grid-template-columns:minmax(0,1fr)}#menu.larga .opts{grid-column:1;grid-row:2;margin-bottom:16px}}
@@ -228,7 +225,7 @@ body.mira #c{cursor:crosshair}
   <div id="loot"></div><div id="got" class="panel" hidden></div>
   <div id="talk" class="panel" hidden><canvas id="port" width="64" height="64"></canvas><div><strong id="tkN"></strong><p><span id="tkA"></span><i id="tkB"></i></p><small id="tkC"></small></div></div>
   <div id="title">
-    <div><h1><canvas id="logo" aria-hidden="true"></canvas><span class="so" id="tH">As Aventuras de Bolota</span></h1><p id="tP">O Barão Fuligem roubou a brasa da vila. Corra, pule e traga ela de volta!</p></div>
+    <div><h1><canvas id="logo" aria-hidden="true"></canvas><span class="so" id="tH">As Aventuras de Bolota</span></h1></div>
     <nav><button id="bPlay">Jogar</button><button id="bOpt">Opções</button><button id="bHelp">Controles</button></nav>
   </div>
 </div>
@@ -237,7 +234,7 @@ body.mira #c{cursor:crosshair}
 #touch button{position:absolute;pointer-events:auto;width:58px;height:58px;padding:0;text-align:center;font-size:14px;border-radius:14px;background:#4b2f42cc;touch-action:none}
 body:has(#title:not([hidden])) #touch{visibility:hidden}body.touch #boss{bottom:auto;top:96px}body.touch #tip{top:150px}
 @media(orientation:portrait){body.touch #stage{height:62%}body.touch #touch{height:36%}body.touch #boss{top:auto;bottom:10px}body.touch #tip{top:96px;font-size:15px}}
-@media(max-height:480px){#title{padding:4px 12px 10px}#title p{margin-top:4px;padding:3px 16px 4px;font-size:16px}#tip{top:84px;font-size:15px}}
+@media(max-height:480px){#title{padding:4px 12px 10px}#tip{top:84px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 <div id="touch" hidden>
@@ -1935,7 +1932,7 @@ function frame(t){requestAnimationFrame(frame);
 if(isTouch()){document.body.classList.add('touch');$('touch').hidden=false}
 function isTouch(){return matchMedia('(pointer:coarse)').matches}
 const night=!!(save&&save.F&&(save.F.pro!==0||save.F.bar));F.pro=night?1:0; // quem já caiu da aventura vê o título verdadeiro
-if(night){D={...base(),...save};arrumaInv();arrumaNivel(save);$('tH').textContent='Bolota e a Última Brasa';$('tP').textContent='O mosteiro inteiro caiu num sono encantado. Só você acordou.'}
+if(night){D={...base(),...save};arrumaInv();arrumaNivel(save);$('tH').textContent='Bolota e a Última Brasa'}
 document.body.classList.toggle('day',!night);
 buildMap();F.lit[1]=1;drawWorld();P=night?newP(46*T+26,26*T):newP(160*T+10,26*T);P.face=night?-1:1;$('fps').hidden=!OPT.cnt;document.body.classList.toggle('anim',OPT.anim);document.body.classList.toggle('mira',OPT.mira);resize();
 requestAnimationFrame(frame);
