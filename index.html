@@ -386,8 +386,58 @@ function pintaMapa(cvM,x0,x1){
 /* cenário fixo */
 const torches=[[8,26],[18,26],[28,26],[36,25],[75,19],[82,19],[89,19],[95,19],[114,27],[256,8],[260,8],[266,9],[274,12],[277,14],[284,15],[291,18],[297,22],[304,22],[309,22]].map(a=>({x:a[0]*T+8,y:a[1]*T+4}));
 const lamps=[[61,26],[108,26],[133,26],[118,13],[130,13],[78,13],[92,13],[12,17],[34,17],[42,17],[314,26],[326,26],[341,26]].map(a=>({x:a[0]*T+8,y:a[1]*T-23}));
-function tree(x,y,s,c){R(x-3*s,y-26*s,6*s,26*s,'#4a2f42');R(x-3*s,y-26*s,2*s,26*s,'#6b4450');R(x-5*s,y-3*s,10*s,3*s,'#4a2f42');
-  for(const[a,b,r]of[[-13,-32,11],[12,-31,11],[0,-42,14],[-2,-30,12]])ball(x+a*s,y+b*s,r*s,r*.8*s,c[0],c[1],c[2])}
+/* ---- árvores: cada uma é desenhada uma vez, ponto a ponto, e fica guardada ----
+   Tronco com casca, raízes e galhos; copa em tufos com luz de cima e folhas soltas nas bordas. */
+const ARV={},rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mist=(a,b,k)=>{a=rgb(a);b=rgb(b);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+function fazArvore(x,y,s,c){
+  const w=Math.ceil(66*s)+12,h=Math.ceil(62*s)+12,ox=w>>1,oy=h-6,cv_=mk(w,h),q=cv_.getContext('2d'),im=q.createImageData(w,h),sd=Math.floor(hash(x,y)*997),H_=(a,b)=>hash(a+sd*.37,b-sd*.19);
+  const cor=[mist(c[2],'#1a1226',.6),mist(c[2],'#1a1226',.25),c[2],mist(c[2],c[0],.55),c[0],mist(c[0],c[1],.5),c[1],mist(c[1],'#ffffff',.45)],CR=cor.map(rgb);
+  const ponto=(X,Y,k)=>{X=Math.round(X)+ox;Y=Math.round(Y)+oy;if(X<0||Y<0||X>=w||Y>=h)return;const n=(Y*w+X)*4;im.data[n]=k[0];im.data[n+1]=k[1];im.data[n+2]=k[2];im.data[n+3]=255},cheio=(X,Y)=>X>=0&&Y>=0&&X<w&&Y<h&&im.data[(Y*w+X)*4+3]>0;
+  // tronco
+  const M=['#2a1a2c','#4a2f42','#5e3c48','#7a5054','#99695e','#b98872'].map(rgb),alt=Math.round(32*s),curva=j=>Math.sin(j*.11/s+sd)*1.5*(j/alt),larg=j=>2.7*s*(1-j/alt*.22)+Math.pow(Math.max(0,1-j/(6*s)),2)*4.6*s;
+  for(let j=0;j<=alt;j++){const a=larg(j),m=curva(j);for(let i=-Math.ceil(a);i<=Math.ceil(a);i++){if(Math.abs(i)>a+.4)continue;const t=i/a,b=H_(Math.round(i*1.3),j>>2);let k=Math.abs(i)>a-.6?0:t<-.45?4:t<.05?3:t<.5?2:1;if(k){if(b>.78)k=Math.max(1,k-1);else if(b<.13)k=Math.min(5,k+1)}ponto(i+m,-j,M[k])}}
+  // galhos
+  for(const[dx,dy,l]of[[-13,-31,.55],[13,-30,.62],[-5,-40,.8],[6,-41,.82]]){const y0=-alt*l,x0=curva(alt*l),n=Math.ceil(Math.max(Math.abs(dx*s-x0),Math.abs(dy*s-y0)));for(let i=0;i<=n;i++){const u=i/n,X=lerp(x0,dx*s,u),Y=lerp(y0,dy*s,Math.pow(u,.8)),e=Math.max(1,Math.round(1.7*s*(1-u*.6)));for(let k=0;k<e;k++)ponto(X,Y+k,M[k===0?4:k===e-1?1:2])}}
+  // oco ou nó no tronco
+  {const Y=-Math.round(12*s),m=curva(-Y);for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const d=a*a*1.3+b*b;if(d<=5)ponto(a+m,Y+b,M[d<=2?0:a+b<0?1:4])}}
+  // copa: tufos de trás para a frente
+  const TF=[[0,-26,12],[-17,-29,10],[16,-28,10],[-9,-36,12],[10,-37,12],[-1,-47,11],[-19,-37,7],[19,-37,7],[1,-33,10]].map(([a,b,e],k)=>[(a+(H_(k,1)-.5)*3)*s,(b+(H_(k,2)-.5)*3)*s,(e+(H_(k,3)-.5)*2)*s]);
+  TF.forEach(([cx,cy,e],k)=>{const E_=Math.ceil(e*1.15);for(let b=-E_;b<=E_;b++)for(let a=-E_;a<=E_;a++){const nx=a/e,ny=b/(e*.86),d=Math.hypot(nx,ny),an=Math.atan2(ny,nx),bd=1+(H_(Math.floor(an*e*.55),k*7)-.5)*.3;if(d>bd)continue;
+    const X=Math.round(cx+a),Y=Math.round(cy+b),lz=-nx*.5-ny*.85+(H_((X>>1)*3,(Y>>1)*5+k)-.5)*.62+(H_(X,Y)-.5)*.16;
+    let t=Math.round(3.6+lz*2.5);t=clamp(t,1,6);if(d>bd-.2&&ny>-.15)t=Math.min(t,2);if(d>bd-.1&&ny>.35)t=1;if(lz>1.12&&H_(X*2,Y)>.55)t=7;ponto(X,Y,CR[t])}});
+  // folhas soltas desenhadas por cima: ponta clara, base escura
+  for(let n=0;n<34*s;n++){const f=TF[Math.floor(H_(n,31)*TF.length)],a=H_(n,32)*6.283,e=Math.sqrt(H_(n,33))*f[2]*.82,X=f[0]+Math.cos(a)*e,Y=f[1]+Math.sin(a)*e*.86,cl=Y<f[1]?6:4,v=H_(n,34)>.5?1:-1;ponto(X,Y,CR[cl]);ponto(X+v,Y,CR[cl]);ponto(X,Y+1,CR[cl-1]);ponto(X-v,Y+1,CR[2]);ponto(X+v,Y+1,CR[2])}
+  // raminhos pendurados na borda de baixo
+  const borda=[];for(let X=3;X<w-3;X++){let Y=oy-Math.round(18*s);while(Y>0&&!cheio(X,Y))Y--;if(Y<=0||Math.abs(X-ox)<5*s)continue;if(H_(X,41)>.86){const n=2+Math.floor(H_(X,42)*4*s),v=H_(X,43)>.5?1:-1;for(let k=1;k<=n;k++){ponto(X-ox,Y-oy+k,CR[k===n?5:3]);if(k%3===2)ponto(X-ox+v,Y-oy+k,CR[4]);if(k%3===0)ponto(X-ox-v,Y-oy+k,CR[2])}}else if(H_(X,44)>.88)borda.push([X-ox,Y-oy])}
+  // enfeites: flores nas rosadas, bolotas nas laranjas, frutinhas em algumas verdes
+  const rosa=c[0][1]==='d'&&c[1]==='#f6b0a4'||c[0]==='#f29aa8',lar=['#d98a4a','#e59a4a'].includes(c[0]),fr=!rosa&&!lar&&sd%3===0;
+  for(let n=0;n<(rosa?20:lar?7:fr?8:0)*s;n++){const f=TF[Math.floor(H_(n,51)*TF.length)],a=H_(n,52)*6.283,e=H_(n,53)*f[2]*.75,X=Math.round(f[0]+Math.cos(a)*e),Y=Math.round(f[1]+Math.sin(a)*e*.86);
+    if(rosa){const k=rgb(n%3?'#fff0ee':'#ffd9dc');ponto(X-1,Y,k);ponto(X+1,Y,k);ponto(X,Y-1,k);ponto(X,Y+1,k);ponto(X,Y,rgb('#ffd76e'))}
+    else if(lar){for(const[a,b,k]of[[-1,0,'#6e3d30'],[0,0,'#8a5236'],[1,0,'#6e3d30'],[0,-1,'#5a3226'],[-1,1,'#e9b872'],[0,1,'#d99a58'],[1,1,'#a8683f'],[0,2,'#c98a4f']])ponto(X+a,Y+b,rgb(k))}
+    else{ponto(X,Y,rgb('#ff8a7a'));ponto(X+1,Y,rgb('#e2574c'));ponto(X,Y+1,rgb('#e2574c'));ponto(X+1,Y+1,rgb('#a3344a'));ponto(X,Y-1,CR[1])}}
+  // contorno escuro em volta de tudo
+  const fora=[];for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++)if(!cheio(X,Y)&&(cheio(X-1,Y)||cheio(X+1,Y)||cheio(X,Y-1)||cheio(X,Y+1)))fora.push([X-ox,Y-oy]);
+  for(const[X,Y]of fora)if(Y<0)ponto(X,Y,Y>-15*s?M[0]:CR[0]);
+  // tufos de grama no pé e folhas já caídas
+  const chao=X=>[1,2].includes(at(Math.floor((x+X)/T),Math.floor((y+2)/T)))&&!at(Math.floor((x+X)/T),Math.floor((y-3)/T));
+  for(let n=0;n<9*s;n++){const X=Math.round((H_(n,61)-.5)*17*s);if(chao(X))for(let k=0;k<2+H_(n,62)*3;k++)ponto(X+(k>1&&n%2?1:0),-k,rgb(k>1?'#8cc65a':'#4f8a4c'))}
+  for(let n=0;n<13*s;n++){const X=Math.round((H_(n,71)-.5)*52*s);if(chao(X)&&chao(X+2)){ponto(X,0,CR[4+n%3]);ponto(X+1,0,CR[3+n%3]);if(n%3===0)ponto(X+1,-1,CR[6])}}
+  q.putImageData(im,0,0);return{cv:cv_,ox,oy,x,y,s,cor,rosa,TF,borda:borda.filter((_,i)=>i%2===0).slice(0,9)}}
+function tree(x,y,s,c){const k=x+','+y,a=ARV[k]||(ARV[k]=fazArvore(x,y,s,c));g.drawImage(a.cv,Math.round(x)-a.ox,Math.round(y)-a.oy)}
+/* folhas caindo: nascem na copa, balançam no vento, pousam e somem. Passar correndo levanta as do chão */
+let FOLHAS=[];const vento=()=>Math.sin(time*.6)*.6+Math.sin(time*1.7+1)*.3;
+function updFolhas(dt){if(!OPT.anim){if(FOLHAS.length)FOLHAS=[];return}const vt=vento();
+  for(const k in ARV){const a=ARV[k];if(Math.abs(a.x-cam.x-W/2)>W/2+34*a.s||a.y<cam.y-4||a.y-60*a.s>cam.y+H||FOLHAS.length>110)continue;a.t=(a.t??rnd(2))-dt*(1+Math.max(0,vt)*.8);if(a.t>0)continue;a.t=rnd(.25,.75)/a.s;
+    const f=a.TF[Math.floor(rnd(a.TF.length))];FOLHAS.push({x:a.x+f[0]+rnd(-f[2],f[2])*.8,y:a.y+f[1]+f[2]*rnd(.1,.7),f:rnd(6.28),w:rnd(1.8,3),amp:rnd(12,24),q:rnd(13,22),l:12,c:a.rosa?['#ffc9c4','#f6b0a4','#fff0ee'][rnd(3)|0]:a.cor[4+(rnd(4)|0)],e:a.cor[2],p:a.rosa,fr:rnd()<.35,ch:0})}
+  for(const o of FOLHAS){o.l-=dt;if(o.ch){o.ch+=dt;if(P&&mode==='play'&&Math.abs(P.vx)>70&&Math.abs(P.x-o.x)<9&&Math.abs(P.y-o.y)<7){o.ch=0;o.sobe=rnd(34,58);o.vx=P.vx*rnd(.15,.4);o.l=Math.max(o.l,4)}else if(o.ch>3.2)o.l=0;continue}
+    o.f+=o.w*dt;o.sobe=Math.max(0,(o.sobe||0)-90*dt);o.vx=(o.vx||0)*Math.pow(.2,dt);o.x+=(Math.cos(o.f)*o.amp+vt*16+o.vx)*dt;o.y+=(o.q*(1-.45*Math.abs(Math.cos(o.f)))-o.sobe)*dt;
+    const v=at(Math.floor(o.x/T),Math.floor((o.y+1)/T));if(!o.sobe&&(v===1||v===2&&o.y%T<4)){if(at(Math.floor(o.x/T),Math.floor((o.y-6)/T))===1){o.l=0;continue}o.y=Math.floor((o.y+1)/T)*T-1;o.ch=.01}}
+  FOLHAS=FOLHAS.filter(o=>o.l>0)}
+function desFolhas(fr){for(const o of FOLHAS){if(o.fr!==fr)continue;const X=o.x-cam.x,Y=o.y-cam.y;if(X<-4||X>W+4||Y<-4||Y>H+4)continue;const k=o.ch?0:Math.floor(((o.f/3.1416)%2+2)%2*2);if(o.ch>2.5)ctx.globalAlpha=Math.max(0,(3.2-o.ch)/.7);
+    if(o.p){if(k===0){R(X-1,Y,4,1,o.c);R(X,Y+1,2,1,'#f29aa8')}else if(k===1){R(X,Y-1,2,2,o.c);R(X-1,Y,2,2,o.c);R(X-1,Y+1,1,1,'#e2869a')}else if(k===2){R(X,Y-1,2,3,o.c);R(X,Y+1,1,1,'#f29aa8')}else{R(X-1,Y-1,2,2,o.c);R(X,Y,2,2,o.c);R(X+1,Y+1,1,1,'#e2869a')}}
+    else if(k===0){R(X-2,Y,5,1,o.c);R(X-1,Y-1,3,1,o.c);R(X-1,Y+1,3,1,o.e);R(X-3,Y,1,1,o.e)}else if(k===1){R(X,Y-2,2,2,o.c);R(X-1,Y-1,3,2,o.c);R(X-1,Y,2,1,o.e);R(X-2,Y+1,1,1,o.e)}else if(k===2){R(X,Y-2,1,4,o.c);R(X-1,Y-1,1,2,o.c);R(X+1,Y-1,1,2,o.e);R(X,Y+2,1,1,o.e)}else{R(X-1,Y-2,2,2,o.c);R(X-1,Y-1,3,2,o.c);R(X,Y,2,1,o.e);R(X+2,Y+1,1,1,o.e)}ctx.globalAlpha=1}}
+// folhas da borda da copa tremendo com o vento
+function farfalha(){if(!OPT.anim)return;const vt=vento();for(const k in ARV){const a=ARV[k];if(Math.abs(a.x-cam.x-W/2)>W/2+34*a.s||a.y<cam.y-4||a.y-60*a.s>cam.y+H)continue;a.borda.forEach(([X,Y],i)=>{const m=Math.sin(time*(3+i%3)+i*2+a.x)*(.7+Math.abs(vt)),x=Math.round(a.x)+X-cam.x+(m>.55?1:m<-.55?-1:0),y=Math.round(a.y)+Y-cam.y;R(x,y,1,3,a.cor[3]);R(x-1,y+3,2,1,a.cor[5]);R(x,y+4,1,1,a.cor[4])})}}
 function flower(x,y,c){R(x,y-4,1,4,'#4f8a4c');R(x-1,y-6,3,3,c);R(x,y-5,1,1,'#fff3d9')}
 function shroom(x,y,c,s=1){R(x-1,y-3*s,2+s,3*s,'#f4e4c8');E(x+.5,y-3*s,3*s,2*s+1,c,-9,0);R(x-1,y-4*s-1,1,1,'#fff')}
 // cama da cela: estrado de ferro preso na parede por correntes, colchão listrado e cobertor rasgado
@@ -442,7 +492,7 @@ function tecido(f){const L_=38,A=19,ph=f/24*Math.PI*2,alt=i=>{const k=Math.pow(i
     for(const[a,b]of g0?[[0,(A>>1)-g0],[(A>>1)+g0+1,A]]:[[0,A]]){if(b<=a)continue;R(i,y+a-1,1,b-a+2,'#2a1226');R(i,y+a,1,b-a,c[0]);if(!a)R(i,y,1,Math.min(2,b),c[1]);if(b===A)R(i,y+Math.max(a,A-2),1,A-Math.max(a,A-2),c[1])}
     if(i<2)R(i,y+2,1,A-4,c[1]);
     const e=i-9;if(e>=0&&e<11)BRASAO.forEach((l,j)=>{if(l[e]!=='.')R(i,(y+meio>>1)+5+j,1,1,l[e]==='@'?c[1]:c[2])})}}
-function bandeiras(){const v=calm?0:time;MASTROS.forEach(([x,h],i)=>{const X=x+2-cam.x,Y=26*T-h-1-cam.y;if(X<-50||X>W+10||Y<-40||Y>H+10)return;
+function bandeiras(){const v=calm||!OPT.anim?0:time;MASTROS.forEach(([x,h],i)=>{const X=x+2-cam.x,Y=26*T-h-1-cam.y;if(X<-50||X>W+10||Y<-40||Y>H+10)return;
   const f=((Math.floor((v*.92+Math.sin(v*.6+i)*.22+i*.37)*24)%24)+24)%24; // rajadas: o vento acelera e acalma
   stamp('bandeira'+f,X,Y,42,30,()=>tecido(f))})}
 function dayDecor(){const gr=['#58b04e','#8fd86a','#3b8550'],pk=['#f29aa8','#ffc9c4','#cf6f86'],Y=26*T;
@@ -1390,6 +1440,7 @@ function draw(){
   ctx.imageSmoothingEnabled=false;g=ctx;if(isDay()){backdrop(1,true);if(nf>0)backdrop(Math.min(1,nf*1.3),false)}else if(am<=.01)backdrop(1,false);else{if(am<.5)backdrop(1,false);if(am<1)backdrop(Math.min(1,am*2),'dawn');if(am>.5)backdrop((am-.5)*2,true)}
   if(naSaida())ctx.drawImage(worldB,cam.x-X2*T,cam.y,W,H,0,0,W,H);else ctx.drawImage(world,cam.x,cam.y,W,H,0,0,W,H);
   if(isDay())bandeiras();
+  farfalha();desFolhas(false);
   for(const t of torches)fire(t.x,t.y,3,t.x);
   // fogueiras
   FIRES.forEach((f,i)=>{const X=f.x-cam.x,Y=f.y-cam.y;if(X<-30||X>W+30)return;for(let k=-2;k<3;k++)E(X+k*5,Y-1,3,2,k%2?'#8c8aa6':'#a9a3b8');L(X-7,Y-2,X+6,Y-6,'#7a4a3a',3);L(X+7,Y-2,X-6,Y-6,'#a8683f',3);
@@ -1418,7 +1469,7 @@ function draw(){
   }
   if(mode!=='title')for(const c of COINS)if(!c.got&&c.x>cam.x-8&&c.x<cam.x+W+8&&c.y>cam.y-8&&c.y<cam.y+H+8){const w=Math.abs(Math.cos(time*4+c.x)),x=c.x-cam.x,y=c.y-cam.y;E(x,y,5*w+1.4,6,'#6e3d30');E(x,y,4*w+.6,5,'#ffcf4a');E(x-1,y-1,2*w,3,'#fff3a8')}
   if(IN&&IN.c.extra)IN.c.extra(IN.b,IN.t,0,IN);if(boss&&!boss.oculto)drawMob(boss);if(IN&&IN.c.extra)IN.c.extra(IN.b,IN.t,1,IN);for(const e of mobs)if(Math.abs(e.x-cam.x-W/2)<W/2+40)drawMob(e);
-  if(CN)cenaTras();hero();if(CN)cenaFrente();
+  if(CN)cenaTras();hero();if(CN)cenaFrente();desFolhas(true);
   for(const s of shots){const X=s.x-cam.x,Y=s.y-cam.y;g=ctx;
     if(s.k==='soot'&&s.rain&&s.t<.5&&Math.floor(time*12)%2)R(X-8,s.gy-cam.y-1,16,2,'#ffd76e');
     if(s.k==='soot'){E(X,Y,6,6,'#1a1226');E(X,Y,5,5,s.mine?'#ffd76e':'#4b3f5c');R(X-3,Y-1,2,2,'#fff');R(X+1,Y-1,2,2,'#fff')}
@@ -1588,7 +1639,7 @@ const ROWS=()=>[
  ['fmt','Formato da imagem',[['43','4:3'],['wide','Tela inteira']],OPT.fmt,v=>OPT.fmt=v],
  ['fs','Tela cheia do navegador',[[false,'Desligada'],[true,'Ligada']],fsOn(),setFs],
  ['mira','Arma segue o mouse',[[true,'Ligado'],[false,'Desligado']],OPT.mira,v=>OPT.mira=v],
- ['ani','Animação dos menus e diálogos',[[true,'Ligada'],[false,'Desligada']],OPT.anim,v=>OPT.anim=v],
+ ['ani','Animações (menus, folhas e bandeiras)',[[true,'Ligadas'],[false,'Desligadas']],OPT.anim,v=>OPT.anim=v],
  ['cen','Apresentação dos chefes',[[true,'Ligada'],[false,'Desligada']],OPT.cena,v=>OPT.cena=v],
  ['snd','Som',[[false,'Ligado'],[true,'Desligado']],OPT.mute,v=>OPT.mute=v]];
 const FX=id=>`<button id="${id}" class="fx" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i}" y="${i}" width="2" height="1"/><rect x="${7-i}" y="${i}" width="2" height="1"/>`).join('')}<rect x="0" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/></svg></button>`;
@@ -1763,7 +1814,7 @@ addEventListener('resize',()=>{resize();if(P&&mode!=='title')snap()});
 
 /* ================= laço principal ================= */
 function step(dt){
-  time+=dt;if(mode!=='play')now+=dt;
+  time+=dt;updFolhas(dt);if(mode!=='play')now+=dt;
   if(mode==='intro'||mode==='cena'){mode==='cena'?updCena(dt):updIntro(dt);stepFx(dt);return}
   if(mode!=='play'&&mode!=='fire'&&mode!=='talk'&&mode!=='loja'&&mode!=='title'&&mode!=='end'&&mode!=='cut')return;
   if(mode==='cut'){if(cutGo)nf=Math.min(1,nf+dt/3.6);if(boss)boss.an+=dt;P.t+=dt;P.vx=0;P.vy=Math.min(P.vy+900*dt,330);move(P,dt);if(P.st==='dead'&&rnd()<.03)zzz(P.x+4,P.y-14);if(nf>.6&&rnd()<.02)zzz(224*T+8,26*T-40)}
@@ -1785,7 +1836,7 @@ function stepFx(dt){for(const p of parts){p.l-=dt;
 const F60=1/60;let portN=0,prev=0,acc=0,rAcc=0,fpsN=0,fpsT=0;
 // O jogo sempre calcula 60 passos por segundo (a dificuldade não muda com o FPS).
 // Acima de 60, o desenho interpola entre dois passos para o movimento ficar mais liso.
-const moving=()=>[P,cam,...mobs,...shots,...parts,...(boss?[boss]:[])];
+const moving=()=>[P,cam,...mobs,...shots,...parts,...FOLHAS,...(boss?[boss]:[])];
 function mark(){for(const e of moving()){e.px=e.x;e.py=e.y}}
 function drawAt(a){const l=[];for(const e of moving()){if(e.px===undefined||Math.abs(e.x-e.px)+Math.abs(e.y-e.py)>40)continue;l.push(e,e.x,e.y);e.x=lerp(e.px,e.x,a);e.y=lerp(e.py,e.y,a)}
   draw();for(let i=0;i<l.length;i+=3){l[i].x=l[i+1];l[i].y=l[i+2]}}
