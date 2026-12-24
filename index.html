@@ -384,6 +384,18 @@ function decor(){
 }
 function house(x,y,w,h,wall,roof){R(x-1,y-h,w+2,h,'#3a2536');R(x,y-h,w,h,wall);R(x,y-6,w,6,'#b98d6a');for(let i=0;i<w+16;i++){const t=Math.min(i,w+15-i);R(x-8+i,y-h-Math.min(t,24),1,Math.min(t,24)+4,i%6<1?'#3a2536':roof)}
   R(x+w/2-7,y-22,14,22,'#3a2536');R(x+w/2-6,y-21,12,21,'#a8683f');R(x+w/2+3,y-11,2,2,'#ffd76e');for(const k of[6,w-18]){R(x+k-1,y-h+10,14,13,'#3a2536');R(x+k,y-h+11,12,11,'#ffe9a8');R(x+k+5,y-h+11,2,11,'#3a2536');R(x+k-2,y-h+23,16,3,'#d96a4c')}}
+/* bandeiras do castelo: 24 quadros prontos de um tecido ondulando */
+const MASTROS=[[231*T,148],[239*T+6,178],[246*T,148]];
+const BRASAO=['...#####...','...#####...','...#####...','...@@@@@...','.#########.','...........','..###.###..','####...####','#.........#']; // a cartola e o bigode do Barão
+function tecido(f){const L_=38,A=19,ph=f/24*Math.PI*2,alt=i=>{const k=Math.pow(i/L_,.75),q=ph-i*.3;return Math.round((Math.sin(q)*3.4+Math.sin(q*2+1)*.9)*k+k*1.5)},meio=alt(14);
+  for(let i=0;i<L_;i++){const k=Math.pow(i/L_,.75),q=ph-i*.3,y=alt(i),luz=Math.cos(q)*k,c=luz>.3?['#e8604e','#ffe08a','#fff8ea']:luz<-.3?['#8a2440','#d98a2c','#d9b8a4']:['#c23a4a','#ffcf4a','#fff0d8'];
+    const n=i-(L_-11),g0=n>0?Math.round(n*.82):0; // ponta em rabo de andorinha
+    for(const[a,b]of g0?[[0,(A>>1)-g0],[(A>>1)+g0+1,A]]:[[0,A]]){if(b<=a)continue;R(i,y+a-1,1,b-a+2,'#2a1226');R(i,y+a,1,b-a,c[0]);if(!a)R(i,y,1,Math.min(2,b),c[1]);if(b===A)R(i,y+Math.max(a,A-2),1,A-Math.max(a,A-2),c[1])}
+    if(i<2)R(i,y+2,1,A-4,c[1]);
+    const e=i-9;if(e>=0&&e<11)BRASAO.forEach((l,j)=>{if(l[e]!=='.')R(i,(y+meio>>1)+5+j,1,1,l[e]==='@'?c[1]:c[2])})}}
+function bandeiras(){const v=calm?0:time;MASTROS.forEach(([x,h],i)=>{const X=x+2-cam.x,Y=26*T-h-1-cam.y;if(X<-50||X>W+10||Y<-40||Y>H+10)return;
+  const f=((Math.floor((v*.92+Math.sin(v*.6+i)*.22+i*.37)*24)%24)+24)%24; // rajadas: o vento acelera e acalma
+  stamp('bandeira'+f,X,Y,42,30,()=>tecido(f))})}
 function dayDecor(){const gr=['#58b04e','#8fd86a','#3b8550'],pk=['#f29aa8','#ffc9c4','#cf6f86'],Y=26*T;
   tree(155*T,Y,1.4,gr);house(158*T,Y,64,44,'#fff0d0','#e2574c');house(167*T,Y,56,38,'#dff0ea','#5b9fd0');tree(165*T+4,Y,1.3,pk);tree(173*T,Y,1.2,gr);tree(186*T,Y,1.6,pk);tree(194*T,Y,1.3,gr);tree(205*T,Y,1.1,gr);tree(217*T,Y,1.5,pk);
   for(let x=174*T;x<176*T;x+=8){R(x,Y-12,4,12,'#fff0d0');R(x,Y-9,8,2,'#fff0d0')}
@@ -392,7 +404,7 @@ function dayDecor(){const gr=['#58b04e','#8fd86a','#3b8550'],pk=['#f29aa8','#ffc
   // castelo do Barão
   const tw=(x,w,h)=>{R(x-1,Y-h,w+2,h,'#3a2536');R(x,Y-h,w,h,'#77708e');R(x,Y-h,4,h,'#948dab');for(let i=0;i<w;i+=8)R(x+i,Y-h-6,5,6,'#77708e');for(let y=20;y<h;y+=26)R(x+w/2-3,Y-h+y,6,10,'#2a2036');for(let i=0;i<h/9;i++)R(x+6+hash(i,x)*(w-14),Y-i*9-5,6,1,'#5c5673')};
   tw(231*T,240,64);tw(230*T,34,120);tw(238*T,46,150);tw(245*T,34,120);
-  for(const x of[231*T,239*T+6,246*T]){const h=x>235*T&&x<243*T?178:148;R(x,Y-h,2,26,'#3a2536');R(x+2,Y-h,16,10,'#8a3a4c')}
+  for(const[x,h]of MASTROS){R(x-1,Y-h-4,4,33,'#2a1a2c');R(x,Y-h-4,2,33,'#8a5236');R(x,Y-h-4,1,33,'#c98a4f');E(x+1,Y-h-7,4,4,'#2a1a2c');E(x+1,Y-h-7,3,3,'#e0a030');E(x,Y-h-8,1.6,1.6,'#fff0a0')}
   banner(235*T,Y-60);banner(243*T,Y-60)}
 function portaDecor(){const X=5*T,Y=17*T;for(let i=0;i<6;i++){R(X-0+i*0,Y-48+i,6-i,1,'#1a1226')}R(8*T-3,Y-51,4,51,'#1a1226');R(8*T-2,Y-50,2,50,'#a9a3b8');R(X,Y-51,51,3,'#1a1226');R(X,Y-2,48,2,'#b8474c')}
 function saidaDecor(){if(F.owl)portaDecor();const Y=26*T,gr=['#58b04e','#8fd86a','#3b8550'],pk=['#f29aa8','#ffc9c4','#cf6f86'],or=['#e59a4a','#ffd08a','#b0643c'];
@@ -1219,6 +1231,7 @@ function draw(){
   const ox=cam.x,oy=cam.y;const sh=shake>0&&!calm?shake:0;cam.x=Math.round(cam.x+rnd(-sh,sh)*.6);cam.y=Math.round(cam.y+rnd(-sh,sh)*.6);
   ctx.imageSmoothingEnabled=false;g=ctx;if(isDay()){backdrop(1,true);if(nf>0)backdrop(Math.min(1,nf*1.3),false)}else if(am<=.01)backdrop(1,false);else{if(am<.5)backdrop(1,false);if(am<1)backdrop(Math.min(1,am*2),'dawn');if(am>.5)backdrop((am-.5)*2,true)}
   if(naSaida())ctx.drawImage(worldB,cam.x-X2*T,cam.y,W,H,0,0,W,H);else ctx.drawImage(world,cam.x,cam.y,W,H,0,0,W,H);
+  if(isDay())bandeiras();
   for(const t of torches)fire(t.x,t.y,3,t.x);
   // fogueiras
   FIRES.forEach((f,i)=>{const X=f.x-cam.x,Y=f.y-cam.y;if(X<-30||X>W+30)return;for(let k=-2;k<3;k++)E(X+k*5,Y-1,3,2,k%2?'#8c8aa6':'#a9a3b8');L(X-7,Y-2,X+6,Y-6,'#7a4a3a',3);L(X+7,Y-2,X-6,Y-6,'#a8683f',3);
