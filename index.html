@@ -365,7 +365,7 @@ function brick(q,x,y,a,b,c){q.fillStyle=a;q.fillRect(x,y,T,T);q.fillStyle=c;
   for(let r=0;r<2;r++){q.fillRect(x,y+r*8+7,T,1);q.fillRect(x+(r?3:11),y+r*8,1,7)}
   q.fillStyle=b;for(let r=0;r<2;r++){q.fillRect(x+(r?4:0),y+r*8,r?12:11,1)}
   const h=hash(x,y);if(h>.7){q.fillRect(x+3+h*6|0,y+4,3,1);q.fillRect(x+4,y+11,2,1)}}
-function drawWorld(){pintaMapa(world,0,X2);pintaMapa(worldB,X2,MW)}
+function drawWorld(){pintaMapa(world,0,X2);pintaMapa(worldB,X2,MW);if(F.owl)JAN.forEach((_,i)=>feixe(i))}
 function pintaMapa(cvM,x0,x1){
   const q=cvM.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,cvM.width,cvM.height);q.setTransform(1,0,0,1,-x0*T,0);
   for(let y=0;y<MH;y++)for(let x=x0;x<x1;x++){
@@ -595,12 +595,28 @@ const mkSky=(c,pal)=>{const sky=mk(1,H),q=sky.getContext('2d'),layers=[],[m1,m2,
 const NIGHT=mkSky(['#1b2850','#22356a','#30508a','#4c71a4','#7f95b8','#b9a9b4','#eab49c','#f8cf9c'],['#6b84a8','#9fb0c4','#3f5f88','#34507a','#f8cf9c','#2c4a6c','#3a5f7c']),
  DAY=mkSky(['#3f9be0','#55abe8','#6fbcee','#8cccf2','#a9dbf4','#c6e8f2','#e2f2e6','#fdf4cf'],['#8dbfe0','#c9e6f0','#7cc09a','#e58a6c','#fff7d6','#5bb062','#86d072']);
 const SR=Array.from({length:60},(_,i)=>hash(i>>1,i%2+1)),FR=Array.from({length:32},(_,i)=>hash(i>>1,i%2+7));
-const DAWN=mkSky(['#3a3f7a','#5a5592','#8a6a9e','#c07f98','#e89a86','#f8b878','#fdd58a','#fff0b8'],['#a88ab0','#e6b4b0','#7a6898','#66588a','#ffe9a8','#565a86','#767ba4']);
-const ondeSol=()=>{if(!naSaida())return[W*.74-cam.x*.01+30,48];const t=clamp((am-.34)/.6,0,1);return[lerp(W*.6,W*.74+30,t),lerp(H*.74,48,Math.pow(t,.8))]};
+const DAWN=mkSky(['#34408a','#5f559f','#9666a8','#d2769d','#f49185','#ffb56e','#ffd680','#fff2b8'],['#a88ab0','#e6b4b0','#7a6898','#66588a','#ffe9a8','#565a86','#767ba4']);
+/* o sol nasce enquanto a Bolota desce: na escadaria ele aparece atrás dos janelões; lá fora sobe do horizonte até virar dia */
+const dentro=()=>clamp((311-P.x/T)/6,0,1);
+const ondeSol=()=>{if(!naSaida())return[W*.74-cam.x*.01+30,48];const x=P.x/T,t=Math.pow(clamp((x-313)/28,0,1),.9),u=clamp((x-257)/45,0,1);
+  return x<306.5?[W*.47,H*lerp(.47,.3,u)]:[lerp(W*.6,W*.74+30,t),lerp(H*.71,48,t)]};
 let am=0; // 0 noite, 0,5 amanhecer, 1 dia
-function manha(){if(!naSaida()||!F.pro)return 0;const x=P.x/T;return x<312?clamp((x-258)/54,0,1)*(F.gate?.34:.22):clamp(.34+(x-312)/28*.66,0,1)}
-function backdrop(k,day){ctx.globalAlpha=k;ctx.imageSmoothingEnabled=false;const S=day==='dawn'?DAWN:day?DAY:NIGHT;ctx.drawImage(S.sky,0,0,1,216,0,0,W,H);g=ctx;
-  if(day==='dawn'){const[x,y]=ondeSol();stamp('sol2',x,y,44,44,()=>{E(0,0,42,42,'#ffe9a833');E(0,0,33,33,'#ffe9a855');E(0,0,24,24,'#ffd98a');E(-3,-3,18,18,'#fff3c4')});for(let i=0;i<5;i++){const X=((i*137+time*3-cam.x*.06)%(W+120)+W+120)%(W+120)-60,Y=36+SR[i*2+1]*70;stamp('nuvem2',X,Y,26,12,()=>{E(0,3,22,5,'#e8a0a0');E(-6,1,11,6,'#ffd0b0');E(8,2,12,4,'#ffd0b0')})}}
+function manha(){if(!naSaida()||!F.pro)return 0;const x=P.x/T;return x<313?.34+.16*clamp((x-257)/14,0,1):.5+.5*Math.pow(clamp((x-314)/28,0,1),1.5)}
+// feixes de sol que entram pelos janelões: um desenho pronto para cada janela, que para no chão
+const FEIXE=[];
+function feixe(i){if(FEIXE[i])return FEIXE[i];const[x,y,w,h]=JAN[i],Lw=w*T,Lh=h*T,cp=150,vx=.62,ox=Math.ceil(cp*vx)+4,c=mk(Lw+ox+8,Lh+cp+8),q=c.getContext('2d'),X0=x*T-ox,Y0=y*T;
+  for(let b=0;b<Lh+cp;b++)for(let a=0;a<c.width;a++){const X=X0+a,Y=Y0+b,tx=Math.floor(X/T),ty=Math.floor(Y/T);if(at(tx,ty)===1){if(at(tx,ty-1)!==1&&Y-ty*T<3){const k=b-(Y-ty*T),z=luz(a,k);if(z){q.fillStyle=`rgba(255,226,160,${z*1.5})`;q.fillRect(a,b,1,1)}}continue}const z=luz(a,b);if(z){q.fillStyle=`rgba(255,214,150,${z})`;q.fillRect(a,b,1,1)}}
+  function luz(a,b){let m=0;const d0=Math.max(0,b-Lh+1); // andou d desde o vidro: a coluna de onde a luz saiu
+    for(let d=Math.max(4,d0);d<=Math.min(b,d0+Lh);d+=6){const u=a-ox+d*vx,v=b-d;if(u<1||u>=Lw-1||v<1||v>=Lh)continue;if(Math.abs(u-Lw/2)<1.6||w>2&&Math.abs(u-Lw/4)<1.2||w>2&&Math.abs(u-Lw*.75)<1.2)continue;m++}
+    return m?Math.round(Math.min(1,m/5)*Math.max(0,1-b/(Lh+cp))*8)/8*.34:0}
+  return FEIXE[i]={c,x:X0,y:Y0}}
+function solEntrando(){const k=Math.min(1,am*2);if(k<.05)return;JAN.forEach((q,i)=>{const X=q[0]*T-cam.x,Y=q[1]*T-cam.y;if(X<-60||X>W+130||Y>H||Y<-250)return;const f=feixe(i);ctx.globalAlpha=k*(.92+.08*Math.sin(time*.9+i));ctx.drawImage(f.c,Math.round(f.x-cam.x),Math.round(f.y-cam.y));
+    // poeirinha dourada boiando na luz
+    for(let n=0;n<7;n++){const u=(hash(n,i)+time*.03*(.6+hash(i,n)))%1,b=q[3]*T*.5+u*110,x=q[0]*T+q[2]*T*hash(n*3,i+2)-b*.5+Math.sin(time*.7+n)*4,y=q[1]*T+b;if(at(Math.floor(x/T),Math.floor(y/T))===1)continue;ctx.globalAlpha=k*Math.sin(u*Math.PI)*.8;R(x-cam.x,y-cam.y,1,1,'#fff0b8')}});ctx.globalAlpha=1}
+function backdrop(k,day){ctx.globalAlpha=k;ctx.imageSmoothingEnabled=false;const S=day==='dawn'?DAWN:day?DAY:NIGHT,q0=day==='dawn'?Math.round(72*dentro()):0;ctx.drawImage(S.sky,0,q0,1,216-q0,0,0,W,H);g=ctx;
+  if(day==='dawn'){const[x,y]=ondeSol();stamp('sol2',x,y,44,44,()=>{E(0,0,42,42,'#ffe9a833');E(0,0,33,33,'#ffe9a855');E(0,0,24,24,'#ffd98a');E(-3,-3,18,18,'#fff3c4')});for(let i=0;i<5;i++){const X=((i*137+time*3-cam.x*.06)%(W+120)+W+120)%(W+120)-60,Y=36+SR[i*2+1]*70;stamp('nuvem2',X,Y,26,12,()=>{E(0,3,22,5,'#e8a0a0');E(-6,1,11,6,'#ffd0b0');E(8,2,12,4,'#ffd0b0')})}
+    for(let i=0;i<12;i++){const y=SR[i*2+1]*46;if(am<.75&&dentro()<.5)R(SR[i*2]*W,y,1,1,Math.sin(time*2+i)>0?'#fff3d9aa':'#fff3d955')} // últimas estrelas
+    for(let i=0;i<5;i++){const v=(time*9+i*17+(i%2)*9)%(W+160)-80,y=H*.3+(i%3)*9+Math.sin(time*.8+i)*3,b=Math.sin(time*7+i*1.3)>0?1:0;R(v-3,y-b,2,1,'#5a3f6e');R(v-1,y+1-b,1,1,'#5a3f6e');R(v,y+1,1,1,'#5a3f6e');R(v+1,y+1-b,1,1,'#5a3f6e');R(v+2,y-b,2,1,'#5a3f6e')}} // passarinhos
   else if(day){const[x,y]=ondeSol();stamp('sol',x,y,26,26,()=>{E(0,0,24,24,'#fff3a855');E(0,0,18,18,'#ffe37a');E(-3,-3,12,12,'#fff6c4')});
     for(let i=0;i<6;i++){const X=((i*113+time*4-cam.x*.06)%(W+120)+W+120)%(W+120)-60,Y=28+hash(i,3)*60;stamp('nuvem',X,Y,24,12,()=>{E(0,3,20,6,'#d9eef8');E(-6,0,10,8,'#fff');E(7,1,12,6,'#fff')})}}
   else{for(let i=0;i<30;i++)R(SR[i*2]*W,SR[i*2+1]*80,1,1,Math.sin(time*2+i)>.3?'#fff3d9':'#8fa6cc');
@@ -1700,6 +1716,7 @@ function fire(x,y,s,seed){if(x<cam.x-20||x>cam.x+W+20||y<cam.y-10||y>cam.y+H+40)
 const snail=x=>spr(x-cam.x,26*T-cam.y,P&&P.x<x?-1:1,()=>{const s=Math.sin(time*2);R(-8,-4,20,4,'#f3cfa0');E(10,-6,4,5,'#f3cfa0');L(9,-10,8,-15+s,'#f3cfa0');L(12,-10,13,-15-s,'#f3cfa0');R(7,-17+s,2,3,'#2a1a2c');R(12,-17-s,2,3,'#2a1a2c');R(9,-5,1,1,'#f29a8c');ball(-2,-10,8,8,'#d9808c','#f6b0a4','#a3576f');E(-2,-10,4,4,'#a3576f');E(-1,-10,2,2,'#f6b0a4');R(-6,-20,8,2,'#4c8b62');R(-4,-23,4,3,'#4c8b62')});
 function dorme(t,x,y,g_){if(x<cam.x-60||x>cam.x+W+60)return;spr(x-cam.x,y-cam.y,1,()=>DRAW[t]({type:t,st:t==='owl'||t==='toad'?'gone':t==='fungo'?'sleep':'stun',ph:1,an:time,vx:0,t:0,on:true}),{big:g_,sy:.93+Math.sin(time*2+x)*.04});if(rnd()<.012)zzz(x+8,y-(g_?40:18))}
 function cenaSaida(){
+  solEntrando();
   dorme('fungo',272*T,chaoS(272)*T);dorme('ourico',290*T,chaoS(290)*T);dorme('fungo',301*T,26*T);dorme('panela',304*T,26*T);
   spr(279*T-cam.x,18*T-cam.y,1,()=>DRAW.barao({st:'gone',an:0}));
   // manivela
@@ -1766,7 +1783,7 @@ function draw(){
   // vaga-lumes ao ar livre
   for(let i=0;i<16;i++){const x=((FR[i*2]*900+Math.sin(time*.5+i)*20-cam.x*1.05)%W+W)%W,y=((FR[i*2+1]*400+Math.sin(time+i*2)*9-cam.y*1.05)%H+H)%H;if((isDay()&&nf<.4)||am>.6)R(x,y,2,1,i%2?'#ffd3d8':'#fff');else if(Math.sin(time*2.3+i*1.7)>0)R(x,y,1,1,'#ffe88a')}
   // escuridão e luzes
-  const cxT=Math.floor(P.x/T),cyT=Math.floor((P.y-8)/T),ins=back[clamp(cyT,0,MH-1)*MW+clamp(cxT,0,MW-1)]===1;am=naSaida()?lerp(am,manha(),.04):0;dim=isDay()?nf*.6:lerp(dim,ins?(boss&&boss.on?.25:.5*(1-am)):.07*(1-am),.05);
+  const cxT=Math.floor(P.x/T),cyT=Math.floor((P.y-8)/T),ins=back[clamp(cyT,0,MH-1)*MW+clamp(cxT,0,MW-1)]===1;am=naSaida()?lerp(am,manha(),.04):0;dim=isDay()?nf*.6:lerp(dim,ins?(boss&&boss.on?.25:.5*Math.max(.12,1-am*1.45)):.07*(1-am),.05);
   if(mode!=='title'&&dim>.01){dq.globalCompositeOperation='copy';dq.fillStyle=`rgba(16,14,44,${dim})`;dq.fillRect(0,0,W,H);dq.globalCompositeOperation='destination-out';
   light(P.x,P.y-10,46);if(!isDay()||nf)for(const t of torches)light(t.x,t.y-4,52);for(const l of lamps)light(l.x,l.y+4,40);if(F.owl)light(6*T+8,15*T,34);if(naSaida())for(const[x,y,w,h]of JAN)light((x+w/2)*T,(y+h/2)*T,30+w*8);FIRES.forEach((f,i)=>F.lit[i+1]&&light(f.x,f.y-10,80));for(const s of shots)light(s.x,s.y,20);if(!F.key)light(CN?CN.cx:9*T,(CN?CN.cy:30*T)-6,20);if(CN)for(const e of[CN.a,CN.o])light(e.x,e.y-12,40);if(drop)light(drop.x,drop.y-8,30);for(const b of BAUS)if(!F.chest[b.id]&&bauVisivel(b))light(b.x,b.y-7+alturaBau(b)[0],b.chefe?44:18);for(const l of LOJAS)if(!l.dia!==isDay())light(l.x,l.y-32,56);if(boss)light(boss.x,boss.y-30,60)}
   if(mode!=='title'&&dim>.01)ctx.drawImage(dark,0,0,W,H,0,0,W,H);
