@@ -12,7 +12,7 @@ Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro 
 - Níveis com pontos para Força, Defesa, Fôlego e Habilidade
 - Mochila com 7 armas, 10 roupas e 4 habilidades, baús e fabricação com lixo
 - Moedas para juntar e uma lojinha em cada área, com vendedor e item exclusivo próprios
-- 4 chefes com cena de apresentação, animação de derrota e baú que cai do céu, final e Nova jornada+
+- 4 chefes com cena de apresentação e diálogo, animação de derrota e baú que cai do céu; depois de vencidos, dá para conversar com o Sapão, a Coruja e o Barão. Final e Nova jornada+
 
 ## Controles
 
