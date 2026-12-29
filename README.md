@@ -37,6 +37,8 @@ Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro 
 
 No celular aparecem uma alavanca e botões com ícones (nas Opções dá para voltar aos controles antigos). Controle de videogame também funciona.
 
+Para jogar em tela cheia no celular, toque no botão de tela cheia no canto. No iPhone, use Compartilhar > Adicionar à Tela de Início e abra pelo ícone.
+
 ## Como rodar
 
 É um arquivo só, sem instalação: abra `index.html` no navegador. O progresso fica salvo no próprio navegador, em 3 espaços. Cada um guarda um save automático e um manual (Pausa, Salvar jogo).

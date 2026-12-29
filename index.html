@@ -9,10 +9,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#141b33">
 <meta name="claude:search" content="Jogo soulslike 2D em pixel art fofinho, em português, que abre como uma aventura ensolarada de plataforma e depois muda de tom. O jogador controla Bolota, um cavaleirinho com capacete de bolota, rola, bloqueia, apara golpes, descansa em fogueiras, sobe de nível e enfrenta dois chefes num mosteiro adormecido. Jogo de ação e plataforma para teclado, controle e toque.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bolota">
+<link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#fff3d9;--night:#141b33;--wood:#3a2536;--edge:#e9b872;--red:#e2574c;--green:#8cc65a}
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);color-scheme:dark;--ink:#fff3d9;--night:#141b33;--wood:#3a2536;--edge:#e9b872;--red:#e2574c;--green:#8cc65a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#0d1226;color:var(--ink);font:17px/1.4 "Pixelify Sans","Trebuchet MS",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -217,6 +222,7 @@ body.mira.joga #c{cursor:var(--mMira,crosshair)}body.mira.joga.bate #c{cursor:va
 #menu .seg button{text-align:center;padding:8px 4px;font-size:16px}
 #menu .seg button[aria-pressed=true]{background:var(--edge);color:#1a1020;box-shadow:inset 0 0 0 2px #fff3d9;font-weight:600}
 #menu .seg button:focus-visible{outline:3px solid #fff;outline-offset:-1px}
+#menu ol{margin:0 0 12px;padding-left:24px;line-height:1.5}#menu .site{color:#ffe37a;font-size:19px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #menu .note{font-size:15px;margin:0 0 12px;min-height:1.4em}
 #stage:has(#big.on[style*=start]) #tip{visibility:hidden}
 #row #icTea{width:52px;height:42px;margin:-2px 0 -2px -4px}#row{padding:0 0 4px 4px}
@@ -264,6 +270,7 @@ body.mira.joga #c{cursor:var(--mMira,crosshair)}body.mira.joga.bate #c{cursor:va
     <div><h1><canvas id="logo" aria-hidden="true"></canvas><span class="so" id="tH">Bolota e a Última Brasa</span></h1></div>
     <nav><button id="bPlay">Jogar</button><button id="bOpt">Opções</button><button id="bHelp">Controles</button></nav>
   </div>
+  <button id="fsB" hidden aria-label="Abrir em tela cheia"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h3v1H1v2H0zM6 0h3v3H8V1H6zM0 6h1v2h2v1H0zM8 6h1v3H6V8h2z"/></svg></button>
 </div>
 <style>
 #touch{position:absolute;inset:auto 0 0 0;height:190px;pointer-events:none}
@@ -288,16 +295,33 @@ body:has(#title:not([hidden])) #touch{visibility:hidden}body.touch #boss{bottom:
 .tc.ti{padding:0;background:none;box-shadow:none;min-width:0;height:auto}.tc.ti canvas{width:46px;height:46px}
 #menu dl.tqh{grid-template-columns:auto minmax(0,1fr);gap:7px 12px;align-items:center}#menu dl.tqh dt{display:flex;justify-content:center}#menu dl.tqh b{color:var(--edge);display:block;line-height:1.15;font-weight:600}#menu dl.tqh dd{line-height:1.2;font-size:15px}
 body.tqn #prompt,body.tqn #sHab,body.tqn #sCura{display:none!important}
-body.tqn #pauseB{width:52px;height:50px;padding:0;font-size:0}body.tqn #pauseB::before{content:'';position:absolute;left:14px;top:12px;width:6px;height:20px;background:#fff3d9;box-shadow:12px 0 #fff3d9}body.tqn #bagB{right:72px;width:52px}
+body.tqn #pauseB{width:52px;height:50px;padding:0;font-size:0}body.tqn #pauseB::before{content:'';position:absolute;left:14px;top:12px;width:6px;height:20px;background:#fff3d9;box-shadow:12px 0 #fff3d9}body.tqn #bagB{width:52px}
 body.tqn #loot{left:50%;bottom:12px;transform:translateX(-50%);justify-items:center}
 @media(orientation:landscape){#menu:not(.larga):has(>dl.tqh){width:min(720px,94%)}#menu:not(.larga) dl.tqh{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}
  body.tqn #boss{top:auto;bottom:10px;left:calc(var(--u)*162px);right:calc(var(--u)*290px);width:auto;transform:none;font-size:16px;line-height:1.15}body.tqn #stage:has(#boss:not([hidden])) #loot{bottom:74px}}
-@media(max-height:480px) and (orientation:landscape){body.tqn #tip{top:74px;left:54%;max-width:min(430px,56%)}}
 body.tqn #nvB{width:max-content}body.fala :is(#nvB,#bagB,#pauseB){pointer-events:none}
 @media(max-height:480px){#menu:not(.larga) dl.tqh{gap:3px 12px;margin-bottom:8px}#menu:not(.larga):has(>dl.tqh) h2{margin-bottom:6px}#menu:not(.larga) .tqi{width:34px;height:34px}}
 @media(orientation:portrait){body.tqn #tq{top:62%;background:#141b33;border-top:4px solid #3a2536;box-shadow:inset 0 4px #1a1020}#tq:not(.on){opacity:.45}#tqE{height:100%;width:calc(100% - var(--u)*284px)}body.tqn #tqD{height:100%}
  body.tqn #loot{left:14px;transform:none;justify-items:start}body.tqn #stage:has(#licao:not([hidden])) #loot{bottom:120px}}
 body.cena #tq,body:has(#title:not([hidden])) #tq{visibility:hidden}
+/* HUD do celular: a mesma do computador, arrumada em menos altura. Vida e fôlego à esquerda, café do lado, contadores embaixo */
+body.touch #hud{display:grid;grid-template-columns:repeat(6,auto);justify-content:start;align-items:center;gap:1px 9px;left:calc(10px + var(--sl));top:calc(8px + var(--st));width:max-content}
+body.touch #row{display:contents}body.touch #vida{grid-area:1/1/2/-1;margin:0;justify-self:start}body.touch #stC{grid-area:2/1/3/-1;margin:0 0 0 30px;justify-self:start}body.touch #sTea{position:absolute;left:calc(var(--hb,200px) + 8px);top:9px}body.touch.day #sTea{top:0}body.touch #row #icTea{margin:0}
+body.touch :is(#nvB,#sSou,#sMoe,#sHab,#sCura){grid-row:3}body.touch #nvB{grid-column:1;width:max-content;font-size:15px;gap:6px;padding:5px 0}body.touch #nvB canvas{width:58px;height:13px;object-fit:fill}body.touch #row :is(#sSou,#sMoe){font-size:16px;gap:3px}body.touch #row :is(#icSpark,#icCoin){width:20px;height:20px}
+body.touch :is(#pauseB,#bagB){top:calc(8px + var(--st))}body.touch #pauseB{right:calc(10px + var(--sr))}body.touch #bagB{right:calc(106px + var(--sr))}body.tqn #bagB{right:calc(68px + var(--sr))}
+#fsB{position:absolute;top:calc(8px + var(--st));right:calc(10px + var(--sr));width:52px;height:50px;padding:0;display:grid;place-items:center}#fsB svg{width:27px;height:27px;fill:#fff3d9}
+body.touch #stage:not(:has(#title:not([hidden]))) #fsB{right:calc(126px + var(--sr))}body:not(.tqn) #stage:not(:has(#title:not([hidden]))) #fsB{right:calc(164px + var(--sr))}
+body:has(#big.on[style*=start]) .tb.uso span{visibility:hidden}
+body.touch #title{padding-bottom:calc(4cqh + var(--sb))}body.touch #cP{margin-right:var(--sr)}body.touch #fps{right:calc(12px + var(--sr))}
+body.touch #menu{max-width:calc(100% - 2*max(var(--sl),var(--sr)) - 14px);max-height:calc(100% - var(--st) - var(--sb) - 14px)}
+#touch{left:var(--sl);right:var(--sr);bottom:var(--sb)}#tqE{left:var(--sl);bottom:var(--sb)}#tqD{right:var(--sr);bottom:var(--sb)}
+@media(orientation:portrait){body.tqn :is(#tqE,#tqD){height:calc(100% - var(--sb))}body.touch #stage:not(:has(#title:not([hidden]))) #fsB{right:calc(10px + var(--sr));top:calc(66px + var(--st))}body.touch #big[style*=start]{padding-top:calc(118px + var(--st))}body.touch #tip{top:calc(120px + var(--st))}}
+@media(orientation:landscape){body.touch #big[style*=start]{padding-top:calc(94px + var(--st))}body.tqn #boss{left:calc(var(--u)*162px + var(--sl));right:calc(var(--u)*290px + var(--sr));bottom:calc(10px + var(--sb))}}
+@media(max-width:379px) and (orientation:portrait){body.touch #nvB canvas{width:40px}body.touch #hud{column-gap:7px}body.touch #boss{font-size:15px}}
+@media(orientation:landscape){body.touch:not(.tqn) #boss{top:calc(112px + var(--st))}}@media(orientation:portrait){body.touch:not(.tqn) :is(#sHab,#sCura){grid-row:4}}
+/* com o celular deitado, lições e avisos ficam no espaço livre entre a HUD e os botões */
+@media(orientation:landscape) and (min-width:720px){body.touch :is(#licao,#tip){left:calc(314px + var(--sl));right:calc(188px + var(--sr));top:calc(8px + var(--st))!important;transform:none;width:auto;max-width:none!important}}
+@media(orientation:landscape) and (max-width:719px){body.touch #licao{top:calc(104px + var(--st))!important}body.touch #tip{top:calc(104px + var(--st));left:50%}}
 @media(max-height:480px){#title{padding:4px 12px 10px}#tip{top:84px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
@@ -2247,8 +2271,8 @@ let vidaL=1,barT=0;
 function barras(){const dt=Math.min(.1,Math.max(0,time-barT));barT=time;const f=clamp(P.hp/maxHp(),0,1);
   // a perda de vida aparece em amarelo e escorre devagar
   if(f>=vidaL)vidaL=f;else if(!(P.flash>0))vidaL=Math.max(f,vidaL-dt*.45);
-  const cab=Math.floor(Math.min(320,$('stage').clientWidth*.56)/2),w=Math.min(cab,Math.round(116+D.def*1.7)),fraca=f>0&&f<=.25&&OPT.anim&&Math.floor(time*4)%2,kh=[w,Math.round(f*w*2),Math.round(vidaL*w*2),fraca].join();
-  if(last.kh!==kh){last.kh=kh;const c=$('hpC');if(c.width!==w){c.width=w;c.style.width=w*2+'px';c.style.height='40px'}const q=c.getContext('2d');q.clearRect(0,0,w,20);
+  const cab=Math.floor((isT()?clamp(Math.min(224,$('stage').clientWidth-(innerHeight>innerWidth?OPT.toque==='antigo'?252:212:470)),110,224):Math.min(320,$('stage').clientWidth*.56))/2),w=Math.min(cab,Math.round(116+D.def*1.7)),fraca=f>0&&f<=.25&&OPT.anim&&Math.floor(time*4)%2,kh=[w,Math.round(f*w*2),Math.round(vidaL*w*2),fraca].join();
+  if(last.kh!==kh){last.kh=kh;const c=$('hpC');if(c.width!==w){c.width=w;c.style.width=w*2+'px';c.style.height='40px';$('hud').style.setProperty('--hb',w*2+'px')}const q=c.getContext('2d');q.clearRect(0,0,w,20);
     pilula(q,10,3,w-10,14,f,vidaL,fraca?['#ff8a7a','#ffc4b8','#e2574c','#5a2434']:['#e2574c','#f79a86','#b23a48','#4a2034'],9);
     const o=g;g=q;E(10,10,10,10,'#1a1020');E(10,10,8,8,'#7d2c40');E(9,8,6,5,'#94384c');E(7,8,3,3,'#ff8a7a');E(12,8,3,3,'#ff8a7a');for(let i=0;i<6;i++)R(4+i,9+i,12-2*i,1,'#ff8a7a');R(6,6,2,2,'#fff');g=o}
   setT('hpT',(P.hp<=0?0:Math.max(1,Math.round(f*100)))+'%');
@@ -2386,27 +2410,38 @@ const AJUDA=()=>!isT()?CTRL:TQN()?`<dl class="tqh">${LEG.map(([a,n,d])=>`<dt><ca
 /* ---- opções ---- */
 let optBack=null,optMsg='';
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-async function setFs(on){optMsg='';try{const d=document,e=d.documentElement;if(on){await(e.requestFullscreen||e.webkitRequestFullscreen).call(e);try{await navigator.keyboard?.lock?.(['ControlLeft','ControlRight','KeyW'])}catch{}}else if(fsOn())await(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch{optMsg='Este navegador não deixou abrir em tela cheia aqui.'}}
+const SITE='https://mathe1712.github.io/bolota/',emApp=()=>navigator.standalone===true||isT()&&!fsOn()&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches; // aberto pelo ícone da tela de início
+const fsPode=()=>{const e=document.documentElement;return!!((e.requestFullscreen||e.webkitRequestFullscreen)&&(document.fullscreenEnabled??document.webkitFullscreenEnabled??true))};
+async function setFs(on){optMsg='';const d=document,e=d.documentElement;
+  if(!on){if(fsOn())try{await(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch{}return}
+  try{if(!fsPode())throw 0;await(e.requestFullscreen?e.requestFullscreen({navigationUI:'hide'}):e.webkitRequestFullscreen())}catch{return'nao'}
+  if(!isT())try{await navigator.keyboard?.lock?.(['ControlLeft','ControlRight','KeyW'])}catch{}}
+// quando o aparelho não deixa, explica o caminho que funciona nele
+function explicaTela(volta){const fora=window.top!==window,ip=!fora&&/iPhone|iPod/.test(navigator.userAgent),m=ip?'<p>O iPhone não deixa jogos do navegador abrirem em tela cheia. Mas dá para jogar em tela cheia assim:</p><ol><li>Toque em <b>Compartilhar</b> no Safari.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Abra o jogo pelo ícone da Bolota.</li></ol><p class="note">Pelo ícone, o jogo guarda saves separados dos do Safari.</p>':fora?`<p>Aqui dentro não dá para abrir em tela cheia. No site do jogo funciona:</p><p><b class="site">${SITE.slice(8,-1)}</b></p>`:'<p>Este navegador não deixou abrir em tela cheia. Tente pelo Chrome, ou adicione o jogo à tela de início do celular.</p>';
+  menu('<h2>Tela cheia</h2>'+m,[...(fora?[['Abrir o site do jogo','',()=>window.open(SITE,'_blank','noopener')]]:[]),['Voltar','',volta]]);$('menu').scrollTop=0}
+$('fsB').onclick=async()=>{audio();$('fsB').blur();const jogo=mode==='play';if(await setFs(true)!=='nao')return;if(jogo)mode='pause';explicaTela(()=>jogo?resume():closeMenu())};
+// o botão some quando já está em tela cheia ou quando há um menu aberto
+let fsV=null;function fsQuadro(){const v=isT()&&!fsOn()&&!emApp()&&$('menu').hidden&&(mode==='title'||mode==='play'&&fsPode());if(v!==fsV){fsV=v;$('fsB').hidden=!v}}
 const ROWS=()=>[
  ...(isT()?[['tq','Controles na tela',[['novo','Novos'],['antigo','Antigos']],OPT.toque,v=>OPT.toque=v]]:[]),
  ['cap','Limite de FPS',[[30,'30'],[60,'60'],[120,'120'],[0,'Sem limite']],OPT.cap,v=>OPT.cap=v],
  ['cnt','Contador de FPS',[[false,'Desligado'],[true,'Ligado']],OPT.cnt,v=>OPT.cnt=v],
  ['fmt','Formato da imagem',[['43','4:3'],['wide','Tela inteira']],OPT.fmt,v=>OPT.fmt=v],
- ['fs','Tela cheia do navegador',[[false,'Desligada'],[true,'Ligada']],fsOn(),setFs],
+ ...(emApp()?[]:[['fs',isT()?'Tela cheia':'Tela cheia do navegador',[[false,'Desligada'],[true,'Ligada']],fsOn(),setFs]]),
  ['mira','Arma segue o mouse',[[true,'Ligado'],[false,'Desligado']],OPT.mira,v=>OPT.mira=v],
  ['ani','Animações (menus e cenário)',[[true,'Ligadas'],[false,'Desligadas']],OPT.anim,v=>OPT.anim=v],
  ...(isT()?[]:[['dic','Avisos de como jogar',[[true,'Ligados'],[false,'Desligados']],OPT.dica,v=>OPT.dica=v]]),
  ['cen','Cenas dos chefes',[[true,'Ligadas'],[false,'Desligadas']],OPT.cena,v=>OPT.cena=v],
  ['snd','Som',[[false,'Ligado'],[true,'Desligado']],OPT.mute,v=>OPT.mute=v]];
 const FX=id=>`<button id="${id}" class="fx" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i}" y="${i}" width="2" height="1"/><rect x="${7-i}" y="${i}" width="2" height="1"/>`).join('')}<rect x="0" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/></svg></button>`;
-function options(back,focus){if(back)optBack=back;const rows=ROWS(),m=$('menu');m.className='panel redondo opc';
+function options(back,focus){if(back)optBack=back;const rows=ROWS();if(isT()){const f=rows.findIndex(q=>q[0]==='fs');if(f>0)rows.splice(1,0,...rows.splice(f,1))}const m=$('menu');m.className='panel redondo opc';
   m.innerHTML=`<div class="ihead"><h2>Opções</h2>${FX('optX')}</div><div class="ops">`+rows.map(([id,l,o,v])=>`<div class="row" data-row><span id="l-${id}">${l}</span><div class="seg" role="group" aria-labelledby="l-${id}">${o.map(([k,n],i)=>`<button data-o="${id}" data-i="${i}" aria-pressed="${k===v}">${n}</button>`).join('')}</div></div>`).join('')+`</div><p class="note">${optMsg||'O FPS nunca passa do que a sua tela suporta (Hz).'}</p>`;
-  m.querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{const w=rows.find(q=>q[0]===b.dataset.o);optMsg='';S.ui();await w[4](w[2][b.dataset.i][0]);applyOpt();options(null,[b.dataset.o,b.dataset.i])});
+  m.querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{const w=rows.find(q=>q[0]===b.dataset.o);optMsg='';S.ui();if(await w[4](w[2][b.dataset.i][0])==='nao'){explicaTela(()=>options(null,['fs',0]));return}applyOpt();options(null,[b.dataset.o,b.dataset.i])});
   $('optX').onclick=()=>{S.ui();optBack()};m.hidden=false;if(back)m.scrollTop=0;
   const f=focus?m.querySelector(`[data-o="${focus[0]}"][data-i="${focus[1]}"]`):m.querySelector('[aria-pressed=true]');if(focus)f.classList.add('novo');f.focus()}
 function applyOpt(){try{localStorage.setItem('bolota-opcoes',JSON.stringify(OPT))}catch{}
   muted=OPT.mute;if(master)master.gain.value=muted?0:.5;$('fps').hidden=!OPT.cnt;document.body.classList.toggle('anim',OPT.anim);document.body.classList.toggle('mira',OPT.mira);acc=rAcc=0;if(isT())ligaToque();resize();if(P&&mode!=='title')snap()}
-for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{resize();if($('optX')&&!$('menu').hidden)options(null,['fs',fsOn()?1:0])});
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{resize();if(TQN())medeTq();setTimeout(()=>dispatchEvent(new Event('resize')),350);if($('optX')&&!$('menu').hidden)options(null,['fs',fsOn()?1:0])});
 function pause(i=0){mode='pause';menuPausa(i);const m=$('menu');m.classList.add('larga');m.querySelector('.opts button').classList.add('ouro');m.scrollTop=0;if(i)document.activeElement?.scrollIntoView?.({block:'nearest'})}
 let svAgora=0;
 function menuPausa(i){menu('<h2>Pausa</h2>'+AJUDA(),[['Voltar ao jogo','',resume],['Salvar jogo',!guardaOk?'Indisponível':boss&&boss.on?'Não na luta':svAgora?'Salvo!':'',()=>{if(salvaManual()){svAgora=1;S.pick();S.fire();aviso(null,'Jogo salvo no espaço '+ESP);pause(1);svAgora=0}else S.block()},!podeSalvar()],['Mochila','',()=>openInv(()=>pause(2))],['Opções','',()=>options(()=>pause(3))],['Modo tranquilo',D.easy?'Ligado':'Desligado',()=>{D.easy=!D.easy;pause(4)}],...(isDay()?[['Pular introdução','',()=>{closeMenu();mode='cut';endPro()}]]:[]),['Sair para o título','',()=>{store();location.reload()}]],i);pintaTq($('menu'))}
@@ -2605,7 +2640,7 @@ function frame(t){requestAnimationFrame(frame);
   const fine=(!OPT.cap||OPT.cap>60)&&d<.0145;let n=0;
   while(acc>=F60-.0004&&n++<6){pad();if(fine)mark();step(F60);acc-=F60}if(acc>F60)acc=0;
   if(fine)drawAt(clamp(acc/F60,0,1));else draw();
-  if(mode!=='title')hud();tqQuadro();mouseQuadro();if(talkQ)talkQ.loja?(portN=(portN+1)%3)===0&&$('ljP')&&drawPort($('ljP').getContext('2d')):drawPort();if(mode==='title'&&(!LOGO.m||time-LOGO.t0<2||(LOGO.n=!LOGO.n)))desenhaLogo();if(mode==='inv')drawPrev();if(mode==='title'&&!$('menu').hidden&&(portN=(portN+1)%4)===0&&$('svX'))retratos();music();
+  if(mode!=='title')hud();tqQuadro();mouseQuadro();fsQuadro();if(talkQ)talkQ.loja?(portN=(portN+1)%3)===0&&$('ljP')&&drawPort($('ljP').getContext('2d')):drawPort();if(mode==='title'&&(!LOGO.m||time-LOGO.t0<2||(LOGO.n=!LOGO.n)))desenhaLogo();if(mode==='inv')drawPrev();if(mode==='title'&&!$('menu').hidden&&(portN=(portN+1)%4)===0&&$('svX'))retratos();music();
   fpsN++;if(t-fpsT>=500){if(OPT.cnt){const n=Math.round(fpsN*1000/(t-fpsT)),q=n/Math.min(OPT.cap||60,60),e=$('fps'),c=q>.88?'':q>.55?'medio':'baixo';e.firstChild.textContent=n;if(e.className!==c)e.className=c}fpsN=0;fpsT=t}}
 // ícones do HUD
 {g=$('icCoin').getContext('2d');E(6,6,5,6,'#6e3d30');E(6,6,4,5,'#ffcf4a');E(5,5,2,3,'#fff3a8');g=$('icSpark').getContext('2d');E(6,7,5,5,'#1a1226');E(6,7,4,4,'#f59a4c');E(6,8,2,2,'#fff0b0');R(5,0,2,4,'#f59a4c');g=ctx}
