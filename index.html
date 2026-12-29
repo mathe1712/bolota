@@ -27,9 +27,22 @@ button{font:inherit;color:var(--ink);background:#4b2f42;border:3px solid #1a1020
 button:hover:not(:disabled),button:focus-visible{outline:none;background:#7d4a45;box-shadow:inset 0 0 0 2px var(--edge)}
 button:disabled{opacity:.45}
 [hidden]{display:none!important}
+/* tela de carregamento: a Bolota branca anda pela trilha até o fim. Os passos são só CSS, então ela não trava enquanto o jogo monta o mapa */
+#load{--p:0;--w:min(420px,74vw);position:fixed;inset:0;z-index:99;display:grid;place-content:center;background:#0b0814;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
+#load.on{opacity:1;visibility:visible;transition:opacity .18s}
+#load div{width:var(--w)}#load .lb{display:block;width:81px;height:90px;overflow:hidden;transform:translateX(calc(var(--p)*(var(--w) - 81px)))}
+#load .lt{display:block;width:648px;height:90px;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANgAAAAeBAMAAAC8v813AAAAGFBMVEUAAAD////e3OywrMgAAAAAAAAAAAAAAABc4/SoAAAACHRSTlMA////AAAAAAtxdNEAAAJYSURBVHjalZZNctswDEYfaG8bA+2+cdMD1E3vfwR3fIFm3AtEdFbZyOyClEToJx1qsgjn8VGfQBHWjv9fu9P7O83XihXWZ/6yepTiJmqyxpvtfmo9s9uOXKM2K6wHcfV4fDttrtFkrZfxufs+zXiEt+MqarVkDMLDZUBPAC8FHF/Fksp5iZqtcrNwBO7XEiNdTW98ugA85zrJnyVqtvZVkM9fzgC7iDFuRfknsUTNVt6zH8k0EWM1owg7FBT0tEDtVlgGOQkIyK5MEaKUGR41W2EZhIQmtOQxUzM1Y4Harf0QJEVJ8QFADPIf0P/W6jw51G5JbmPF7i8wrpXbgSiQpPSGGrVb+2WQkvpQHdfomlJB7VbVQRJxYzDrUA61WNXNYtrsgCa6hVqsjZ8YREuhv7lT6tC2ZbpqhWWQoNXxCV19ZB1ylhgLVAYTCsv4j7EaHFxyh1YeehisPnrZM6vjS5yXZiyLR95Svze1pR/umU3PboaYrSJ3HT2qrQntc0Y5ROxeznuayiBRLZFuX1kgbyHqildZEwpAcEEeEYVO8lslJDOVJZpZ1IhbbU0ojNVJ+cBbVG5maH7yZEA4XmZobpFqlO7Zyg1tQgFIUxAx+KvAUw8Kt1yBfo68BRIz4jS8UsBljgKI3sf4CqaipbmmDrrizJCzQOuXTpFIfz6P3oACosiwtwIdKebl6CJ3OOflPXIWGOlwoT+X9p9er0Ae1yigJB0/LlPHlf4yvVXX+zpylkB8GZYX36VqhJjmryTcJ9n6NSJv1QdxdgwdYruff3R5a/vr36N/cN5Uja87kLIAAAAASUVORK5CYII=) 0 0/648px 90px no-repeat;image-rendering:pixelated;animation:passos .62s steps(8) infinite}@keyframes passos{to{transform:translateX(-648px)}}
+#load u{display:block;height:6px;margin-top:6px;background:repeating-linear-gradient(90deg,#3a3450 0 6px,#0000 6px 15px)}#load u i{display:block;height:6px;width:calc(var(--p)*100%);background:repeating-linear-gradient(90deg,#fff 0 6px,#0000 6px 15px)}
+#load p{margin:18px 0 0;text-align:center;font-size:24px;letter-spacing:.04em;color:#fff}#load em{position:absolute;width:1.2em;overflow:hidden;vertical-align:bottom;white-space:nowrap;text-align:left;font-style:normal;animation:pontos 1.2s steps(4) infinite}@keyframes pontos{from{width:0}to{width:1.2em}}
+body.pronto:not(.anim) #load :is(.lt,em){animation:none}@media(prefers-reduced-motion:reduce){#load :is(.lt,em){animation:none}}
+@media(max-height:480px){#load p{margin-top:12px;font-size:20px}}
 </style>
 </head>
 <body>
+<div id="load" class="on" role="status"><div><span class="lb"><span class="lt"></span></span><u><i></i></u><p>Carregando<em aria-hidden="true">...</em></p></div></div>
+<script>/* anda até o alvo sempre no mesmo passo, para nunca dar pulos */
+const LOAD=(()=>{const e=document.getElementById('load');let p=0,alvo=.7;setInterval(()=>{if(e.className&&p<alvo){p=Math.min(alvo,p+.034);e.style.setProperty('--p',p.toFixed(3))}},30);
+ return{e,ir(v){alvo=Math.max(alvo,v)},zera(){p=alvo=0;e.style.setProperty('--p',0)},get p(){return p}}})()</script>
 <style>
 #hud{position:absolute;left:16px;top:14px;pointer-events:none;width:min(300px,56%)}
 .bar{height:16px;background:#1a1020;border:3px solid #1a1020;margin-bottom:5px;position:relative;max-width:100%}
@@ -556,7 +569,7 @@ function fazArvore(x,y,s,c){
   for(let n=0;n<9*s;n++){const X=Math.round((H_(n,61)-.5)*17*s);if(chao(X))for(let k=0;k<2+H_(n,62)*3;k++)ponto(X+(k>1&&n%2?1:0),-k,rgb(k>1?'#8cc65a':'#4f8a4c'))}
   for(let n=0;n<13*s;n++){const X=Math.round((H_(n,71)-.5)*52*s);if(chao(X)&&chao(X+2)){ponto(X,0,CR[4+n%3]);ponto(X+1,0,CR[3+n%3]);if(n%3===0)ponto(X+1,-1,CR[6])}}
   q.putImageData(im,0,0);return{cv:cv_,ox,oy,x,y,s,cor,rosa,TF,borda:borda.filter((_,i)=>i%2===0).slice(0,9)}}
-function tree(x,y,s,c){const k=x+','+y,a=ARV[k]||(ARV[k]=fazArvore(x,y,s,c));g.drawImage(a.cv,Math.round(x)-a.ox,Math.round(y)-a.oy)}
+function tree(x,y,s,c){const k=x+','+y;if(colhe){if(!ARV[k])colhe.push(()=>ARV[k]||(ARV[k]=fazArvore(x,y,s,c)));return}const a=ARV[k]||(ARV[k]=fazArvore(x,y,s,c));g.drawImage(a.cv,Math.round(x)-a.ox,Math.round(y)-a.oy)}
 /* folhas caindo: nascem na copa, balançam no vento, pousam e somem. Passar correndo levanta as do chão */
 let FOLHAS=[];const vento=()=>Math.sin(time*.6)*.6+Math.sin(time*1.7+1)*.3;
 let folhaT=0;
@@ -599,7 +612,7 @@ function camaDePreso(X,Y){const O='#120f24';
   cai.forEach((h,i)=>{const x=X+20+i,t=Y-21-(i>5&&i<19?1:0);R(x,t-1,1,h+3,O)});R(X+49,Y-21,1,11,O);
   cai.forEach((h,i)=>{const x=X+20+i,t=Y-21-(i>5&&i<19?1:0),d=i%7===6||!i;for(let q=0;q<=h;q++){const e=(q>>1)&1;R(x,t+q,1,1,!q?'#f4f0fa':e?(d?'#2a2844':'#3d3b5c'):(d?'#9a95b0':'#d6d1e2'))}});
   R(X+37,Y-17,5,5,'#a5613e');R(X+37,Y-17,5,1,'#d08a5c');for(const[x,y]of[[36,-16],[42,-14],[39,-12]])R(X+x,Y+y,1,1,'#fff3d9')} // remendo
-let pz=0;
+let pz=0,colhe=null; // colhe: lista de árvores por fazer, só durante o carregamento
 function decor(){
   const lv=['#4c8b62','#7db866','#2f5f58'],pk=['#d9808c','#f6b0a4','#a3576f'],or=['#d98a4a','#f3bb68','#a35a45'];
   tree(57*T,26*T,1.5,pk);tree(68*T,26*T,1,lv);tree(106*T+8,26*T,1.3,lv);tree(115*T,24*T,1,or);tree(134*T+8,26*T,1.7,pk);tree(127*T,23*T,1,lv);
@@ -856,7 +869,7 @@ function fazSeca(x,y,h,tp,cor,sd,o){const w=(h*2.3|0)&~1,Hh=h*1.12+14|0,ox=w>>1,
 const SECAS={};
 const chaoBosque=(px,py,h,o)=>{if(o){if(h<.12)shroom(px+8,py,h<.06?'#b8604a':'#8f7bb0');else if(h<.24){E(px+8,py-1,9,5,'#8a4a34',-9,0);E(px+6,py-2,5,3,'#c47f42',-9,0);R(px+3,py-4,2,1,'#e9b86c');R(px+9,py-5,2,1,'#d99c55')}else if(h<.34){L(px+3,py,px+7,py-9,'#4e4162');L(px+6,py-6,px+10,py-10,'#4e4162');L(px+5,py-4,px+1,py-8,'#4e4162')}else if(h>.94){R(px+2,py-4,8,4,'#6d6480');R(px+2,py-4,8,1,'#9a8fa8');R(px+3,py-5,5,1,'#8a4a34')}}
   else if(h<.3)shroom(px+6,py,h<.15?'#7fb8d0':'#b09ae0',h<.1?2:1)};
-function pelada(x,y,h,tp,cor,sd,o={}){const k=x+','+y,a=SECAS[k]||(SECAS[k]=fazSeca(x,y,h,tp,cor,sd,o));g.drawImage(a.cv,Math.round(x)-a.ox,Math.round(y)-a.oy)}
+function pelada(x,y,h,tp,cor,sd,o={}){const k=x+','+y;if(colhe){if(!SECAS[k])colhe.push(()=>SECAS[k]||(SECAS[k]=fazSeca(x,y,h,tp,cor,sd,o)));return}const a=SECAS[k]||(SECAS[k]=fazSeca(x,y,h,tp,cor,sd,o));g.drawImage(a.cv,Math.round(x)-a.ox,Math.round(y)-a.oy)}
 // alguém mora nos troncos ocos: dois olhinhos que piscam e somem quando a Bolota chega perto
 function tocas(){for(const k in SECAS){const a=SECAS[k];if(!a.toca)continue;const wx=a.x+a.toca[0],wy=a.y+a.toca[1],X=Math.round(wx-cam.x),Y=Math.round(wy-cam.y);if(X<-9||X>W+9||Y<-9||Y>H+9||Math.abs(P.x-wx)<44&&Math.abs(P.y-wy)<70)continue;const t=(time+a.x)%5.2;if(OPT.anim&&(t<.16||t>.4&&t<.52))continue;const d=OPT.anim?Math.round(clamp((P.x-wx)/70,-1,1)):0;for(const i of[-3,2]){R(X+i,Y-1,2,3,'#ffd76e');R(X+i+(d>0?1:0),Y,1,1,'#2a1a2c')}}}
 const PLV={};
@@ -1586,6 +1599,14 @@ function die(){if(isDay()&&boss&&boss.type==='sombra'){P.hp=0;set('dead');S.dead
   setTimeout(()=>fade(()=>{big();wake()}),3300)}
 function wake(){DF=null;licOk=null;if(F.bau.barao&&F.bau.barao<VX*T)F.bau.barao+=DV*T;for(const b of BAUS)if(b.chefe){b.x=F.bau[b.chefe]||b.x0;b.esp=b.q0=0}const f=isDay()?(D.fire===4?{x:FIRES[4].x+16,y:26*T}:{x:(157+VL)*T,y:26*T}):D.fire<0?{x:7*T+4,y:30*T}:FIRES[D.fire];VEL.length=0;SOP=null;salT=0;buildMap();drawWorld();P=newP(f.x+(D.fire<0||isDay()?0:16),f.y);P.inv=1.5;spawn();snap();mode='play'}
 let fading=false;
+/* Troca de lugar com tela de carregamento. As árvores são o que mais demora: elas são colhidas numa lista e feitas aos poucos,
+   e a Bolota avança conforme ficam prontas. No fim, fn coloca o jogador no lugar novo */
+let carregando=0;
+function colheArvores(x){const lista=colhe=[],g0=g,z=zonaDe(x);g=mk(1,1).getContext('2d');pz=z.b;try{decor()}finally{colhe=null;g=g0}return lista}
+function carregar(fn,o={}){if(carregando)return;carregando=1;fading=true;LOAD.zera();LOAD.e.className='on';
+  setTimeout(()=>{if(o.prep)o.prep();const x=o.x??(isDay()?(157+VL)*T:D.fire<0?7*T:FIRES[D.fire].x),q=colheArvores(x),n=q.length;
+    const passo=()=>{const t=performance.now();while(q.length&&performance.now()-t<9)q.shift()();LOAD.ir(n?1-q.length/n:1);if(q.length||LOAD.p<1)return setTimeout(passo,16);
+      setTimeout(()=>{fn();draw();LOAD.e.className='';setTimeout(()=>{fading=false;carregando=0},200)},140)};passo()},200)}
 function fade(fn){fading=true;$('fade').style.opacity=1;setTimeout(()=>{fn();$('fade').style.opacity=0;setTimeout(()=>fading=false,200)},380)}
 function strike(a,heavy){const W_=ARMA(),m=P.mira||0,c=Math.cos(m),n=Math.sin(m),an=Math.abs(n),
     w=c*a.x+an*26,h=an*a.x+c*28,x=P.x+P.face*c*(a.x/2+2),y=P.y-10+n*(a.x/2+4)+h/2,pega=(X,Y,L,A)=>ov(x,y,w,h,{x:X,y:Y,w:L,h:A});
@@ -1734,7 +1755,7 @@ function acende(i){const l=LAMPI[i];F.lamp[i]=1;l.ac=time;S.fire();S.sino();shak
   if(n>2){const f0=F;gateV=time+1.6;setTimeout(()=>{if(F===f0&&mode!=='title'){S.manivela();shake=5}},1500);setTimeout(()=>{if(F===f0&&acesos()>2){buildMap();S.slam()}},3000)}
   drawWorld();persist();big(n>2?'A vila acordou':'Lampião aceso',n>2?'O portão do castelo se abriu':`${n} de 3`,true);setTimeout(()=>big(),n>2?3200:2000)}
 let gateV=-99;
-function irSalao(){fade(()=>{const n=!F.fase2;F.fase2=1;VEL.length=0;SOP=null;salT=0;P.x=542*T;P.y=26*T;P.vx=P.vy=0;P.face=1;P.safe={x:P.x,y:P.y};snap();if(n){big('Salão das Velas','Alguém deixou tudo aceso',true);setTimeout(()=>big(),2600)}persist()})}
+function irSalao(){carregar(()=>{const n=!F.fase2;F.fase2=1;VEL.length=0;SOP=null;salT=0;P.x=542*T;P.y=26*T;P.vx=P.vy=0;P.face=1;P.safe={x:P.x,y:P.y};snap();if(n){big('Salão das Velas','Alguém deixou tudo aceso',true);setTimeout(()=>big(),2600)}persist()},{x:542*T})}
 /* ---- Sopro, o Apaga-Velas: aparece três vezes, apaga a luz e foge para dentro do bosque ---- */
 const SOPROS=[{x:562*T+4,g:554.5,ate:567,m:'Alguém apagou as velas e fugiu pelos fundos do castelo!'},{x:653*T,g:643.5,ate:664,m:'“Fuuu… essa sua brasa brilha demais, bolotinha!”'},{x:705*T,g:695,ate:709.4,m:'Sopro se escondeu dentro da árvore oca.'}];
 const VEL=[],ACE=[];let SOP=null,salT=0;
@@ -1778,7 +1799,7 @@ function cenaFase2(){for(const m of MONTES)monte(m);PODRES.forEach(galhoPodre);t
   if(SOP)sopro(SOP.x,SOP.f,SOP.t,SOP.t>1.6);else{const i=SOPROS.findIndex((q,i)=>!F.sop[i]);if(i>=0)sopro(SOPROS[i].x,1,0,false)}}
 // folha usada como para-quedas
 function folhaAberta(){const X=Math.round(P.x-cam.x),Y=Math.round(P.y-cam.y+P.vis)-34+Math.round(Math.sin(time*5));spr(X,Y,P.face,()=>{for(const x of[-9,9])L(x,1,x*.35,12,'#6b4a3a');for(let i=-15;i<16;i++){const h=Math.round(6*Math.sqrt(1-(i/16)**2)),y=Math.round(Math.abs(i)*.22);R(i,y-h,1,h+1,i%5===0?'#a5502e':'#d67f3e');R(i,y-h,1,2,'#f0b45c')}R(-15,2,30,1,'#8a4a34');L(15,3,20,-1,'#6b4a3a',2)})}
-function irVila(x,f){fade(()=>{P.x=x*T;P.y=26*T;P.vx=P.vy=0;P.face=f;P.safe={x:P.x,y:P.y};am=f>0?0:1;snap();if(f>0){const n=F.vila;F.vila=1;big('Vila Bolotinha','Cem anos depois',true);setTimeout(()=>big(),2600);if(!n)setTimeout(()=>{if(mode==='play')tipMsg('A vila está vazia. Três lampiões apagados… e você tem a Última Brasa.',5)},3000)}persist()})}
+function irVila(x,f){carregar(()=>{P.x=x*T;P.y=26*T;P.vx=P.vy=0;P.face=f;P.safe={x:P.x,y:P.y};am=f>0?0:1;snap();if(f>0){const n=F.vila;F.vila=1;big('Vila Bolotinha','Cem anos depois',true);setTimeout(()=>big(),2600);if(!n)setTimeout(()=>{if(mode==='play')tipMsg('A vila está vazia. Três lampiões apagados… e você tem a Última Brasa.',5)},3000)}persist()},{x:x*T})}
 const USES=[
  {on:()=>naVila()&&near(364*T,26*T,16),l:'Voltar para a estrada',f:()=>irVila(347,-1)},
  {on:()=>naVila()&&LAMPI.some((l,i)=>!F.lamp[i]&&near(l.x,l.y,20)),l:'Acender o lampião',f:()=>acende(LAMPI.findIndex((l,i)=>!F.lamp[i]&&near(l.x,l.y,20)))},
@@ -1786,7 +1807,7 @@ const USES=[
  {on:()=>naVila()&&acesos()<3&&near(PORTAO*T,26*T,30)&&P.x<PORTAO*T,l:'Empurrar o portão',f(){S.block();shake=2;tipMsg(`Trancado. ${acesos()>1?'Falta 1 lampião':`Faltam ${3-acesos()} lampiões`} para acender na vila.`,3)}},
  {on:()=>naVila()&&acesos()>2&&near(493*T,26*T,18),l:'Conversar',f:()=>talk('Lesmira, a caracol',['Ufa! Três dias, do jeitinho que eu prometi.','Você acendeu a vila inteira, Bolota. As janelas parecem até sorrir.','Agora olhe a torre do castelo. Tinha uma vela acesa lá em cima… e agora não tem mais.','Alguém mora ali. E não gosta nem um pouco de luz.','Se ele fugir, vai ser para o bosque atrás do castelo. Dizem que lá não sobrou uma folha nos galhos.'])},
  {on:()=>naVila()&&near(513*T+8,26*T,24),l:F_=>F.fase2?'Entrar no castelo':'Bater na porta',f:()=>{if(F.fase2)return irSalao();S.slam();shake=4;tipMsg('Ninguém responde… mas a porta se abre sozinha.',3);setTimeout(()=>{if(mode==='play'&&P.st!=='dead'&&naVila()){S.door();irSalao()}},1500)}},
- {on:()=>naFase2()&&near(540*T+8,26*T,16),l:'Voltar para o pátio',f:()=>fade(()=>{P.x=512*T;P.y=26*T;P.vx=P.vy=0;P.face=-1;P.safe={x:P.x,y:P.y};snap();persist()})},
+ {on:()=>naFase2()&&near(540*T+8,26*T,16),l:'Voltar para o pátio',f:()=>carregar(()=>{P.x=512*T;P.y=26*T;P.vx=P.vy=0;P.face=-1;P.safe={x:P.x,y:P.y};snap();persist()},{x:512*T})},
  {on:()=>noBosque()&&F.sop[2]&&near(709*T+6,26*T,18),l:'Entrar na toca',f:()=>{S.sopro();setTimeout(()=>{if(mode==='play'){S.sleep();ending()}},700)}},
  {on:()=>pertoDe('toad'),l:'Conversar',f:()=>papo('toad')},
  {on:()=>pertoDe('owl'),l:'Conversar',f:()=>papo('owl')},
@@ -1796,7 +1817,7 @@ const USES=[
  {on:()=>isDay()&&near((224+DV)*T,26*T,30),l:'Conversar',f:()=>{const n=LIC.filter(l=>feita(l.id)).length;talk('Sapão, o porteiro',['Bolota, amigão! O Barão está logo ali no pátio.',n>=LIC.length?'Você aprendeu tudo no campo de treino! Nunca vi igual!':`Você já aprendeu ${n} das ${LIC.length} lições do treino. Se esquecer algum comando, a tela de pausa mostra todos.`,'Eu fico aqui cuidando da porta pra você. Pode contar comigo, sempre!'])}},
  {on:()=>!F.key&&near(9*T,30*T),l:'Pegar a chavinha',f(){F.key=1;S.pick();tipMsg('Chavinha da Cela: escapou da mão do guarda, e ele nem viu.',4)}},
  {on:()=>!F.cell&&near(12*T,30*T,20),l:()=>F.key?'Abrir a cela':'Trancada',f(){if(!F.key){tipMsg('Falta uma chavinha. Olhe pelo chão.',2.5);return}F.cell=1;buildMap();drawWorld();S.door()}},
- {on:()=>F.owl&&near(6*T+8,17*T,20),l:'Descer a escadaria',f:()=>fade(()=>{P.x=257*T;P.y=12*T;P.vx=P.vy=0;P.face=1;am=0;snap();if(!F.v1){F.v1=1;big('Grande Escadaria','O caminho para fora do mosteiro',true);setTimeout(()=>big(),2600)}persist()})},
+ {on:()=>F.owl&&near(6*T+8,17*T,20),l:'Descer a escadaria',f:()=>carregar(()=>{P.x=257*T;P.y=12*T;P.vx=P.vy=0;P.face=1;am=0;snap();if(!F.v1){F.v1=1;big('Grande Escadaria','O caminho para fora do mosteiro',true);setTimeout(()=>big(),2600)}persist()},{x:257*T})},
  {on:()=>F.pro&&near(255*T,12*T,20),l:'Voltar ao terraço',f:()=>fade(()=>{P.x=9*T;P.y=17*T;P.vx=P.vy=0;P.face=1;snap()})},
  {on:cartolaPerto,l:()=>F.papo.cartola?'Conversar':'Olhar a cartola',f:()=>papo('cartola')},
  {on:()=>F.pro&&!F.gate&&near(308*T,26*T,20),l:'Girar a manivela',f(){F.gate=1;gateT=time;S.manivela();shake=3;setTimeout(()=>{buildMap();drawWorld();S.slam();shake=6;persist();tipMsg('O portão se abriu. Tem luz lá fora.',3)},1500)}},
@@ -2906,7 +2927,7 @@ function options(back,focus){if(back)optBack=back;const rows=ROWS();if(isT()){co
 function applyOpt(){try{localStorage.setItem('bolota-opcoes',JSON.stringify(OPT))}catch{}
   muted=OPT.mute;if(master)master.gain.value=muted?0:.5;$('fps').hidden=!OPT.cnt;document.body.classList.toggle('anim',OPT.anim);document.body.classList.toggle('mira',OPT.mira);acc=rAcc=0;if(isT())ligaToque();resize();if(P&&mode!=='title')snap()}
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{resize();if(TQN())medeTq();setTimeout(()=>dispatchEvent(new Event('resize')),350);if($('optX')&&!$('menu').hidden)options(null,['fs',fsOn()?1:0])});
-function pause(i=0){mode='pause';menuPausa(i);const m=$('menu');m.classList.add('larga');m.querySelector('.opts button').classList.add('ouro');m.scrollTop=0;if(i)document.activeElement?.scrollIntoView?.({block:'nearest'})}
+function pause(i=0){if(carregando)return;mode='pause';menuPausa(i);const m=$('menu');m.classList.add('larga');m.querySelector('.opts button').classList.add('ouro');m.scrollTop=0;if(i)document.activeElement?.scrollIntoView?.({block:'nearest'})}
 let svAgora=0;
 function menuPausa(i){menu('<h2>Pausa</h2>'+AJUDA(),[['Voltar ao jogo','',resume],['Salvar jogo',!guardaOk?'Indisponível':boss&&boss.on?'Não na luta':svAgora?'Salvo!':'',()=>{if(salvaManual()){svAgora=1;S.pick();S.fire();aviso(null,'Jogo salvo no espaço '+ESP);pause(1);svAgora=0}else S.block()},!podeSalvar()],['Mochila','',()=>openInv(()=>pause(2))],['Opções','',()=>options(()=>pause(3))],['Modo tranquilo',D.easy?'Ligado':'Desligado',()=>{D.easy=!D.easy;pause(4)}],...(isDay()?[['Pular introdução','',()=>{closeMenu();mode='cut';endPro()}]]:[]),['Sair para o título','',()=>{store();location.reload()}]],i);pintaTq($('menu'))}
 /* ================= tela da mochila ================= */
@@ -3003,13 +3024,13 @@ function resume(){closeMenu();mode='play'}
 function fireMenu(i,f=0){mode='fire';const q=Math.floor(D.souls);
   menu(`<h2>${FIRES[i].n}</h2><p>Nível ${D.lv}. Faltam ${Math.ceil(xpNeed()-D.xp)} de XP para o próximo.</p>`,[['Queimar fagulhas',q?`+${q} de XP`:'Nenhuma',()=>{D.souls=0;S.fire();ganhaXp(q,undefined,0,true);store();fireMenu(i,1)},!q],['Usar pontos',D.pts?D.pts+' para usar':'',()=>openInv(()=>fireMenu(i,1),'nivel')],['Mochila e fabricação','',()=>openInv(()=>fireMenu(i,2),'bag')],['Levantar','',leave]],f)}
 function leave(){closeMenu();mode='play';P.st='idle'}
-function ending(){mode='end';const m=Math.floor(D.t/60),s=String(Math.floor(D.t%60)).padStart(2,'0');menu(`<h2>Continua…</h2><p>Bolota atravessou o Bosque Sem Folhas e encontrou a toca do Sopro, o Apaga-Velas. Lá dentro, toda a luz roubada do mundo está esperando para voltar para casa.</p><dl><dt>Tempo</dt><dd>${m}:${s}</dd><dt>Cochilos</dt><dd>${D.deaths}</dd><dt>Nível</dt><dd>${D.lv}</dd></dl>`,[['Nova jornada+','Inimigos mais fortes',()=>{D.ng++;D.id=novoId();D.fire=-1;D.t=0;F=flags0();F.pro=1;const g0=D;g0.wpn=0;g0.teaMax=3;drop=null;COINS.forEach(c=>c.got=0);closeMenu();store();wake();cenaChave()}],['Continuar passeando','',()=>{closeMenu();mode='play'}]])}
-function start(cont){audio();mouse.on=false;let pos=null;if(cont&&save){D={...base(),...save};pos=D.pos||null;delete D.pos;if(pos)D.id=novoId();arrumaInv();arrumaNivel(save);F={...flags0(),pro:1,...save.F};drop=save.drop||null}else{D=base();D.id=novoId();F=flags0();drop=null}
+function ending(){mode='end';const m=Math.floor(D.t/60),s=String(Math.floor(D.t%60)).padStart(2,'0');menu(`<h2>Continua…</h2><p>Bolota atravessou o Bosque Sem Folhas e encontrou a toca do Sopro, o Apaga-Velas. Lá dentro, toda a luz roubada do mundo está esperando para voltar para casa.</p><dl><dt>Tempo</dt><dd>${m}:${s}</dd><dt>Cochilos</dt><dd>${D.deaths}</dd><dt>Nível</dt><dd>${D.lv}</dd></dl>`,[['Nova jornada+','Inimigos mais fortes',()=>{D.ng++;D.id=novoId();D.fire=-1;D.t=0;F=flags0();F.pro=1;const g0=D;g0.wpn=0;g0.teaMax=3;drop=null;COINS.forEach(c=>c.got=0);closeMenu();store();carregar(()=>{wake();cenaChave()},{prep(){buildMap();drawWorld()}})}],['Continuar passeando','',()=>{closeMenu();mode='play'}]])}
+function start(cont){if(carregando)return;audio();mouse.on=false;let pos=null;if(cont&&save){D={...base(),...save};pos=D.pos||null;delete D.pos;if(pos)D.id=novoId();arrumaInv();arrumaNivel(save);F={...flags0(),pro:1,...save.F};drop=save.drop||null}else{D=base();D.id=novoId();F=flags0();drop=null}
   try{localStorage.setItem(donoDe(),EU);localStorage.setItem('bolota-espaco',ESP)}catch{}
   const queda=cont&&!F.pro&&F.bar,premio=queda&&F.chest.c18===undefined;if(queda){F=flags0();F.pro=1;D.fire=-1;D.souls=0;drop=null}
   nf=0;quiet=false;COINS.forEach((c,i)=>c.got=cont&&D.cg?D.cg[i]|0:0);coin=cont?Math.max(0,D.coin|0):0;
   $('title').hidden=true;closeMenu();$('hud').hidden=false;
-  if(TQN()&&!OPT.viu){OPT.viu=1;try{localStorage.setItem('bolota-opcoes',JSON.stringify(OPT))}catch{}if(cont)setTimeout(()=>{if(mode==='play')tipMsg('Controles novos! Se preferir os antigos, troque em Pausa > Opções.',5)},3600)}$('pauseB').hidden=$('bagB').hidden=false;fade(()=>{wake();if(!cont)P.caf=0;if(pos&&!queda)aoLugar(pos);if(!queda)store();if(queda){if(premio)for(const[id,n]of BAUS.find(b=>b.id==='c18').c){if(id==='moeda')coin+=n;else if(id!=='brasa'&&!tem(id))guardar(id,n)}store();cenaChave();big('Bolota e a Última Brasa','Cela do Mosteiro',true);setTimeout(()=>big(),2300);return}if(!cont)big('Vila Bolotinha','Um lindo dia para uma aventura');setTimeout(()=>big(),2200);if(cont&&save.pts===undefined&&D.pts)setTimeout(()=>tipMsg(`Novidade: seus níveis viraram ${D.pts} pontos para distribuir. Abra a tela de nível${isT()?'':' com N'}.`,7),900)})}
+  if(TQN()&&!OPT.viu){OPT.viu=1;try{localStorage.setItem('bolota-opcoes',JSON.stringify(OPT))}catch{}if(cont)setTimeout(()=>{if(mode==='play')tipMsg('Controles novos! Se preferir os antigos, troque em Pausa > Opções.',5)},3600)}$('pauseB').hidden=$('bagB').hidden=false;carregar(()=>{wake();if(!cont)P.caf=0;if(pos&&!queda)aoLugar(pos);if(!queda)store();if(queda){if(premio)for(const[id,n]of BAUS.find(b=>b.id==='c18').c){if(id==='moeda')coin+=n;else if(id!=='brasa'&&!tem(id))guardar(id,n)}store();cenaChave();big('Bolota e a Última Brasa','Cela do Mosteiro',true);setTimeout(()=>big(),2300);return}if(!cont)big('Vila Bolotinha','Um lindo dia para uma aventura');setTimeout(()=>big(),2200);if(cont&&save.pts===undefined&&D.pts)setTimeout(()=>tipMsg(`Novidade: seus níveis viraram ${D.pts} pontos para distribuir. Abra a tela de nível${isT()?'':' com N'}.`,7),900)},{prep(){buildMap();drawWorld()},x:pos&&!queda?+pos.x:undefined})}
 // save manual: volta para o ponto exato, com a vida e o café daquela hora
 function aoLugar(q){const x=+q.x,y=+q.y;if(!(x>0&&y>0&&x<MW*T&&y<MH*T)||boxHit(x,y,P.w,P.h)||isDay()&&x<VX*T)return;P.x=x;P.y=y;P.safe={x,y};P.hp=clamp(+q.hp||maxHp(),1,maxHp());P.caf=clamp(q.caf===undefined?(q.tea|0)*GOLE:+q.caf||0,0,cafeMax());if(naSaida())am=manha();snap()}
 /* ---- tela de escolher o save ---- */
@@ -3131,6 +3152,9 @@ if(night){D={...base(),...save};arrumaInv();arrumaNivel(save)}
 document.body.classList.toggle('day',!night);
 buildMap();F.lit[1]=1;drawWorld();P=night?newP(FIRES[0].x+SENTA,26*T):newP((160+VL)*T+10,26*T);P.face=night?-1:1;$('fps').hidden=!OPT.cnt;document.body.classList.toggle('anim',OPT.anim);document.body.classList.toggle('mira',OPT.mira);resize();
 requestAnimationFrame(frame);
+// a página abre com a tela de carregamento e só mostra o título depois do primeiro desenho, já com a letra certa
+document.body.classList.add('pronto');
+requestAnimationFrame(()=>Promise.race([document.fonts?document.fonts.ready:0,new Promise(ok=>setTimeout(ok,1200))]).then(()=>{LOAD.ir(1);const fim=()=>carregando?0:LOAD.p<1?setTimeout(fim,30):setTimeout(()=>{if(!carregando)LOAD.e.className=''},140);fim()}));
 </script>
 </body>
 </html>
