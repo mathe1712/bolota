@@ -225,7 +225,7 @@ body.mira.joga #c{cursor:var(--mMira,crosshair)}body.mira.joga.bate #c{cursor:va
 #menu ol{margin:0 0 12px;padding-left:24px;line-height:1.5}#menu .site{color:#ffe37a;font-size:19px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #menu .note{font-size:15px;margin:0 0 12px;min-height:1.4em}
 #stage:has(#big.on[style*=start]) #tip{visibility:hidden}
-#row #icTea{width:52px;height:42px;margin:-2px 0 -2px -4px}#row{padding:0 0 4px 4px}
+#row #icTea{width:60px;height:56px;margin:-12px 0 -4px -6px}body.day:not(.touch) #row{padding-top:9px}#row{padding:0 0 4px 4px}
 #nvB{pointer-events:auto;display:flex;align-items:center;gap:8px;background:none;border:0;box-shadow:none;padding:4px 0;min-height:0;font-size:16px;text-shadow:0 2px #1a1020,2px 0 #1a1020,-2px 0 #1a1020,0 -2px #1a1020;white-space:nowrap}
 #nvB:hover,#nvB:focus-visible{background:none;box-shadow:none;color:#ffe37a}#nvB canvas{width:100px;height:16px}#nvP{font-style:normal;color:#ffe37a}.anim #nvP:not(:empty){animation:pisca 1s steps(2) infinite}
 @keyframes pisca{50%{color:#fff}}
@@ -254,7 +254,7 @@ body.mira.joga #c{cursor:var(--mMira,crosshair)}body.mira.joga.bate #c{cursor:va
   <div id="hud" hidden>
     <div id="vida"><canvas id="hpC" height="20"></canvas><b id="hpT"></b></div>
     <canvas id="stC" height="10"></canvas>
-    <div id="row"><span id="sTea"><canvas id="icTea" width="26" height="21"></canvas></span><span id="sSou"><canvas id="icSpark" width="12" height="12"></canvas><b id="souls"></b></span><span id="sMoe" aria-label="Moedas"><canvas id="icCoin" width="12" height="12"></canvas><b id="moe"></b></span><span id="sHab"><canvas id="icHab" width="23" height="23"></canvas><kbd>F</kbd></span><span id="sCura"><canvas id="icCura" width="17" height="17"></canvas><b id="curaN"></b><kbd>R</kbd></span></div>
+    <div id="row"><span id="sTea"><canvas id="icTea" width="30" height="28"></canvas></span><span id="sSou"><canvas id="icSpark" width="12" height="12"></canvas><b id="souls"></b></span><span id="sMoe" aria-label="Moedas"><canvas id="icCoin" width="12" height="12"></canvas><b id="moe"></b></span><span id="sHab"><canvas id="icHab" width="23" height="23"></canvas><kbd>F</kbd></span><span id="sCura"><canvas id="icCura" width="17" height="17"></canvas><b id="curaN"></b><kbd>R</kbd></span></div>
   <button id="nvB" aria-label="Nível e atributos"><b id="nvN"></b><canvas id="xpC" width="50" height="8"></canvas><em id="nvP"></em></button></div>
   <div id="boss" hidden><span id="bname"></span><div class="bar"><i class="lag"></i><i class="now"></i></div><div class="bar pos"><i class="now"></i></div></div>
   <div id="licao" hidden></div><div id="tip" hidden></div><div id="prompt" hidden></div>
@@ -306,7 +306,7 @@ body.tqn #nvB{width:max-content}body.fala :is(#nvB,#bagB,#pauseB){pointer-events
 body.cena #tq,body:has(#title:not([hidden])) #tq{visibility:hidden}
 /* HUD do celular: a mesma do computador, arrumada em menos altura. Vida e fôlego à esquerda, café do lado, contadores embaixo */
 body.touch #hud{display:grid;grid-template-columns:repeat(6,auto);justify-content:start;align-items:center;gap:1px 9px;left:calc(10px + var(--sl));top:calc(8px + var(--st));width:max-content}
-body.touch #row{display:contents}body.touch #vida{grid-area:1/1/2/-1;margin:0;justify-self:start}body.touch #stC{grid-area:2/1/3/-1;margin:0 0 0 30px;justify-self:start}body.touch #sTea{position:absolute;left:calc(var(--hb,200px) + 8px);top:9px}body.touch.day #sTea{top:0}body.touch #row #icTea{margin:0}
+body.touch #row{display:contents}body.touch #vida{grid-area:1/1/2/-1;margin:0;justify-self:start}body.touch #stC{grid-area:2/1/3/-1;margin:0 0 0 30px;justify-self:start}body.touch #sTea{position:absolute;left:calc(var(--hb,200px) + 4px);top:2px}body.touch.day #sTea{top:-6px}body.touch #row #icTea{margin:0}
 body.touch :is(#nvB,#sSou,#sMoe,#sHab,#sCura){grid-row:3}body.touch #nvB{grid-column:1;width:max-content;font-size:15px;gap:6px;padding:5px 0}body.touch #nvB canvas{width:58px;height:13px;object-fit:fill}body.touch #row :is(#sSou,#sMoe){font-size:16px;gap:3px}body.touch #row :is(#icSpark,#icCoin){width:20px;height:20px}
 body.touch :is(#pauseB,#bagB){top:calc(8px + var(--st))}body.touch #pauseB{right:calc(10px + var(--sr))}body.touch #bagB{right:calc(106px + var(--sr))}body.tqn #bagB{right:calc(68px + var(--sr))}
 #fsB{position:absolute;top:calc(8px + var(--st));right:calc(10px + var(--sr));width:52px;height:50px;padding:0;display:grid;place-items:center}#fsB svg{width:27px;height:27px;fill:#fff3d9}
@@ -857,7 +857,7 @@ const TIC={},TBC={};
 function tqDes(k){if(TIC[k])return TIC[k];const B=mkBuf(25,25),o=g;g=B.q;g.translate(12,12);TI[k]();g=o;silh(B,'#1a1226');const c=mk(25,25),q=c.getContext('2d');for(const[x,y]of[[-1,0],[1,0],[0,-1],[0,1]])q.drawImage(B.b,x,y);q.drawImage(B.a,0,0);return TIC[k]=c}
 const usoIc=l=>/convers|cartola/i.test(l)?'balao':/fogueira|descans/i.test(l)?'fogo':/lojinha/i.test(l)?'moeda':/baú|resto/i.test(l)?'bau':/cela|névoa|escadaria|terraço|casa|trancad/i.test(l)?'porta':'mao';
 const tqArte=a=>a==='heavy'||a==='atk'?icone(D.eq.arma||'agulha'):a==='item'?icone(curaAtual()||'curativo'):a==='abil'?icone(D.eq.hab&&D.eq.hab!=='duplo'?D.eq.hab:'fagulha'):a==='use'?tqDes(TQ.uso||'mao'):a==='tea'?tqXic():tqDes(a);
-function tqXic(){const c=TQ.xic||(TQ.xic=mk(26,21)),v=P&&mode!=='title'?P.caf/GOLE:3;xicara(c.getContext('2d'),0,0,v,D.teaMax,v>=1?1:-1,false);return c}
+function tqXic(){const c=TQ.xic||(TQ.xic=mk(26,20)),b=TQ.xic2||(TQ.xic2=mk(30,28)),jg=P&&mode!=='title',v=jg?P.caf/GOLE:3,q=c.getContext('2d');xicara(b.getContext('2d'),v,D.teaMax,jg&&OPT.anim?Math.floor(time*8)/8:null,jg?clamp((time-cafG)/.3,0,1):1,jg&&P.fq>0);q.clearRect(0,0,26,20);q.drawImage(b,2,5,26,20,0,0,26,20);return c}
 function tqBotao(c,a,press){c.width=c.height=36;const q=c.getContext('2d'),[h,m,l]=press?TQP:TB[a==='heavy'?'atk':a].slice(4),o=g;g=q;g.save();g.translate(18,18);
   E(0,0,17,17,'#1a1020');E(0,1,15,15,l);E(0,-1,15,14,h);E(0,0,14,13.4,m);E(-5,-9,4,1.4,h);g.restore();g=o;const i=tqArte(a);q.drawImage(i,18-(i.width>>1),17-(i.height>>1))}
 // alavanca: d = direção acesa; kx, ky = quanto a bolota saiu do meio
@@ -896,7 +896,7 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&mode==='talk'&&TQ
 function tqQuadro(){if(!TQN())return;const on=mode==='play',k=TQ.k;if(k.fl!==mode){k.fl=mode;document.body.classList.toggle('fala',mode==='talk')}if(on!==TQ.on){TQ.on=on;$('tq').classList.toggle('on',on);if(!on)for(const id of[...TQ.ded.keys()])tqSolta(id);tqPuxa();tqMove()}
   if(mode==='title')return;const mu=(n,v)=>k[n]!==v&&(k[n]=v,true),B=TQ.bt;
   if(mu('ar',D.eq.arma+D.wpn))tqPinta('atk');if(mu('ini',1))for(const a of['jump','roll','dash','block','tea'])tqPinta(a);
-  if(mu('ch',Math.round(P.caf/GOLE*8)+','+D.teaMax)){tqPinta('tea');B.tea.classList.toggle('vazio',goles()<1&&!P.fq)}
+  if(mu('ch',Math.round(P.caf/GOLE*8)+','+D.teaMax+(on&&OPT.anim?','+Math.floor(time*8):''))){tqPinta('tea');B.tea.classList.toggle('vazio',goles()<1&&!P.fq)}
   const fc=P.st==='tea'&&!P.item&&P.fq?Math.max(.04,Math.round(P.fq/TGOLE*16)/16):0;if(mu('fc',fc)){B.tea.classList.toggle('car',fc>0);B.tea.style.setProperty('--q',fc)}
   const c=curaAtual(),n=c?conta(c):0;if(mu('cu',c)){B.item.hidden=!c;if(c)tqPinta('item')}if(mu('cn',n))B.item.lastChild.textContent=n||'';
   const h=D.eq.hab&&D.eq.hab!=='duplo'?D.eq.hab:null,cd=h?Math.ceil(P.hcd||0):0;if(mu('hb',h)){B.abil.hidden=!h;if(h)tqPinta('abil')}if(mu('cd',cd)){B.abil.lastChild.textContent=cd||'';B.abil.classList.toggle('vazio',cd>0)}
@@ -1755,8 +1755,8 @@ function leap(dir){const p=P,up=p.gr||p.vy>=0?-300:Math.min(p.vy,-250);if(dir)p.
    Cada gole gasta 33 de café aos poucos e devolve um quarto da vida. Soltar ou apanhar no meio perde o que já foi bebido.
    A xícara enche acertando inimigos com a arma; vasos e baús ajudam, e a fogueira enche tudo. */
 const GOLE=33,PREPARO=.24,TGOLE=.891,cafeMax=()=>GOLE*D.teaMax,goles=()=>Math.floor(P.caf/GOLE+.001),curaGole=()=>Math.round(maxHp()*.25*(ROUPA().cura||1));
-let cafB=0;
-function ganhaCafe(n,x,y){if(P.st==='dead'||P.caf>=cafeMax())return;const g0=goles();P.caf=Math.min(cafeMax(),P.caf+n);cafB=.18;if(x!==undefined)puff(x,y,4,['#c98a4f','#f3e0c0','#8a5236'],55,{g:40});
+let cafB=0,cafG=-9;
+function ganhaCafe(n,x,y){if(P.st==='dead'||P.caf>=cafeMax())return;const g0=goles();P.caf=Math.min(cafeMax(),P.caf+n);cafB=.18;cafG=time;if(x!==undefined)puff(x,y,4,['#c98a4f','#f3e0c0','#8a5236'],55,{g:40});
   if(goles()>g0){S.chaPronto();if(OPT.anim)$('icTea').animate([{transform:'scale(1.35) rotate(-9deg)'},{transform:'none'}],{duration:320,easing:'ease-out'})}}
 const cafeDaArma=f=>Math.round(11*ARMA().tm)*(f?2:1); // armas lentas enchem mais por golpe, para nenhuma ficar para trás
 function semCafe(){if(time<cuidaT)return;cuidaT=time+1.2;tone(180,.12,'triangle',.14,120);aviso(null,'Pouco café. Acerte inimigos!');if(OPT.anim)$('icTea').animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:240})}
@@ -2257,16 +2257,32 @@ function pilula(q,x,y,w,h,f,lag,c,ini=2){const linha=(j,H)=>{const k=H/2,d=Math.
   const W2=w-4,H2=h-4,enche=(v,cor)=>{const n=v<=0?0:Math.max(4,Math.round(clamp(v,0,1)*(W2+2-ini)));for(let j=0;j<H2;j++){const o=linha(j,H2),e=ini>2?0:o,L_=n-e-Math.min(o,n>>1);if(L_>0){q.fillStyle=cor(j);q.fillRect(x+ini+e,y+2+j,L_,1)}}};
   for(let j=0;j<H2;j++){const o=linha(j,H2);q.fillStyle=c[3];q.fillRect(x+2+o,y+2+j,W2-2*o,1)}
   if(lag>f)enche(lag,()=>'#f7d58a');enche(f,j=>j<Math.ceil(H2*.3)?c[1]:j>=H2-Math.ceil(H2*.22)?c[2]:c[0])}
-/* xícara de 26 por 21: cada faixa é um gole de 33. v: quantos goles tem (pode ser quebrado); n: quantos cabem */
-function xicara(q,x,y,v,n,vapor,aceso){const o=g;g=q;g.save();g.clearRect(x,y,26,21);g.translate(x,y);
-  R(18,8,7,9,'#1a1020');R(18,9,6,7,aceso?'#fff':'#fff3d9');R(18,11,4,3,'#1a1020');
-  R(1,5,19,13,'#1a1020');R(2,18,17,1,'#1a1020');R(3,19,15,1,'#1a1020');
-  R(2,6,17,11,aceso?'#fff':'#fff3d9');R(3,17,15,1,'#d9b98a');R(4,18,13,1,'#d9b98a');R(4,6,13,11,'#3a2536');
-  const H=11,cheio=Math.round(clamp(v/n,0,1)*H*4)/4;for(let j=0;j<H;j++){if(j>=cheio-.01)break;const d=Math.floor(j/(H/n)+.001),ok=d<Math.floor(v+.001);R(4,16-j,13,1,ok?'#b8743c':'#7a4e34');if(ok)R(5,16-j,2,1,'#d99a58')}
-  if(cheio>.4)R(4,17-Math.ceil(cheio-.01),13,1,v>=1?'#f3c98a':'#a87850');
-  for(let d=1;d<n;d++)R(4,17-Math.round(d*H/n),13,1,'#1a1020aa');
-  if(vapor>=0)for(const[a,b]of[[6,0],[11,2]]){const f=(vapor+b)%4;R(a+(f>1?1:0),3-(f&1),1,2,'#fff');R(a+(f>1?0:1),1-(f&1)+(f>2?1:0),1,1,'#ffffffaa')}
-  g.restore();g=o}
+/* xícara de 30 por 28, com vidro na frente para ver o café. Cada faixa é um gole de 33.
+   v: goles que tem (pode ser quebrado); n: quantos cabem; t: relógio da animação (null = parada); gota: 0 a 1 enquanto cai café novo; bebe: esvaziando */
+function xicara(q,v,n,t=null,gota=1,bebe=false){const o=g,K='#1a1020',T=t??0,anda=t!==null,cheia=v>=1,lot=v>=n-.01;g=q;g.clearRect(0,0,30,28);
+  // pires
+  E(12,25,13,2.6,K);E(12,25,12,1.8,'#d9b98a');E(12,24.6,11,1,'#fff3d9');R(5,26,14,1,'#b8935f');E(12,24,7,1,'#c9a56c');
+  // asa
+  R(20,11,6,1,K);R(26,12,1,1,K);R(27,13,1,4,K);R(26,17,1,1,K);R(20,18,6,1,K);R(20,12,6,2,'#fff3d9');R(25,13,2,4,'#fff3d9');R(26,14,1,3,'#d9b98a');R(20,16,6,2,'#e9d3ad');R(20,14,5,2,K);R(21,12,4,1,'#fff');
+  // corpo: arredondado embaixo, luz na esquerda e sombra na direita
+  for(let y=8;y<=24;y++){const c=y<21?0:[0,1,2,4][y-21];R(2+c,y,19-c*2,1,K);if(y<24){R(3+c,y,17-c*2,1,'#fff3d9');R(3+c,y,2,1,'#fff');R(18-c,y,2,1,'#e0c598')}}
+  R(2,7,19,1,K);R(3,8,17,1,'#fff');R(3,9,17,1,'#e9d3ad');
+  // vidro
+  const X=5,L=13,B=21,H=11;R(X-1,B-H,L+2,H+1,K);R(X,B-H-0,L,H+1,'#2e2033');R(X,B-H,L,1,'#3f2c42');
+  const nv=clamp(v/n,0,1)*H,topo=B-Math.round(nv);
+  if(nv>.3){for(let j=0;j<Math.max(1,Math.round(nv));j++){const y=B-j,d=Math.floor(j/(H/n)+.001),ok=d<Math.floor(v+.001);R(X,y,L,1,ok?(j<2?'#8f5730':'#a5653a'):'#6b442c');R(X,y,2,1,ok?'#c98a4f':'#7f5538');R(X+L-2,y,2,1,ok?'#7d4a2a':'#563623')}
+    // superfície ondulando, com espuma clara
+    const f=bebe?2.4:1,cor=cheia?'#f3c98a':'#a87850';for(let x=0;x<L;x++){const w=anda?Math.sin(x*.75+T*4.2*f)+Math.sin(x*.4-T*3*f)*.6:0,up=w>.75-(gota<1?.5:0)?1:0,y=Math.max(B-H+1,topo+1-up);if(up)R(X+x,y,1,1,cor);R(X+x,y+up,1,1,(x*7+Math.floor(T*3))%5===0&&cheia?'#fff0d0':cor)}
+    // bolhinhas subindo
+    if(anda&&cheia)for(let b=0;b<3;b++){const u=(T*(.55+b*.13)+b*.37)%1,y=Math.round(B-u*(nv-2));if(nv>3&&y>topo+2)R(X+3+b*3+Math.round(Math.sin(T*3+b*2)),y,1,1,'#e0a868')}}
+  for(let d=1;d<n;d++){const y=B+1-Math.round(d*H/n);R(X,y,3,1,K);R(X+L-3,y,3,1,K);R(X+3,y,L-6,1,'#1a102044')} // risquinhos de cada gole
+  R(X+1,B-H+2,1,6,'#ffffff66');R(X+2,B-H+2,1,2,'#ffffff44');
+  if(anda){const b=(T%3.6)/.55;if(b<1)for(let y=0;y<H;y++){const x=Math.round(b*22-4-y*.5);if(x>=0&&x<L-1)R(X+x,B-H+1+y,2,1,'#ffffff4d')} // brilho que atravessa o vidro
+    if(gota<1){const y=Math.round(lerp(0,topo,gota));R(11,y,2,2,'#b8743c');R(11,y-2,1,2,'#8a5236');if(gota>.8){R(8,topo-1,1,1,'#f3c98a');R(15,topo-1,1,1,'#f3c98a')}} // café novo caindo
+    if(cheia)for(const[x,k]of[[7,0],[12,2.1],[17,4.2]].slice(0,Math.min(3,Math.floor(v)))){for(let h=0;h<7;h++){const a=1-h/7;g.globalAlpha=a*(.55+.4*Math.sin(T*2.2+k));R(Math.round(x+Math.sin(h*.85-T*3.4+k)*1.4),6-h,h<3?2:1,1,'#fff')}g.globalAlpha=1} // um fio de vapor por gole
+    if(lot){const u=T%2.4,m=Math.round(Math.sin(Math.min(1,u/.5)*Math.PI)*2);if(u<.5){R(22-m,5,m*2+1,1,'#fff');R(22,5-m,1,m*2+1,'#fff')}const w=(T+1.2)%2.4,z=Math.round(Math.sin(Math.min(1,w/.5)*Math.PI)*1);if(w<.5){R(1-z,12,z*2+1,1,'#ffe37a');R(1,12-z,1,z*2+1,'#ffe37a')}}} // xícara cheia pisca
+  else if(cheia)for(const x of[7,12]){R(x,4,1,2,'#fff');R(x+1,2,1,2,'#ffffffaa')}
+  g=o}
 let vidaL=1,barT=0;
 function barras(){const dt=Math.min(.1,Math.max(0,time-barT));barT=time;const f=clamp(P.hp/maxHp(),0,1);
   // a perda de vida aparece em amarelo e escorre devagar
@@ -2276,7 +2292,7 @@ function barras(){const dt=Math.min(.1,Math.max(0,time-barT));barT=time;const f=
     pilula(q,10,3,w-10,14,f,vidaL,fraca?['#ff8a7a','#ffc4b8','#e2574c','#5a2434']:['#e2574c','#f79a86','#b23a48','#4a2034'],9);
     const o=g;g=q;E(10,10,10,10,'#1a1020');E(10,10,8,8,'#7d2c40');E(9,8,6,5,'#94384c');E(7,8,3,3,'#ff8a7a');E(12,8,3,3,'#ff8a7a');for(let i=0;i<6;i++)R(4+i,9+i,12-2*i,1,'#ff8a7a');R(6,6,2,2,'#fff');g=o}
   setT('hpT',(P.hp<=0?0:Math.max(1,Math.round(f*100)))+'%');
-  {cafB=Math.max(0,cafB-dt);const n=goles(),k=[Math.round(P.caf*2/GOLE*6),n,D.teaMax,n&&OPT.anim?Math.floor(time*5)%4:0,cafB>0?1:0,P.fq?1:0].join();if(last.kt!==k){last.kt=k;xicara($('icTea').getContext('2d'),0,0,P.caf/GOLE,D.teaMax,n&&OPT.anim?Math.floor(time*5)%4:n?1:-1,cafB>0||P.fq>0)}
+  {cafB=Math.max(0,cafB-dt);const n=goles(),q=OPT.anim?Math.floor(time*12)/12:null,k=[Math.round(P.caf*12/GOLE),D.teaMax,q].join();if(last.kt!==k){last.kt=k;xicara($('icTea').getContext('2d'),P.caf/GOLE,D.teaMax,q,OPT.anim?clamp((time-cafG)/.3,0,1):1,P.fq>0)}
     if(last.gl!==n){last.gl=n;$('sTea').setAttribute('aria-label',`Café: ${n} ${n===1?'gole':'goles'}`)}}
   if(isDay())return;
   const fs=clamp(P.sta/maxSt(),0,1),ws=Math.min(cab-15,Math.round(92+D.end*2)),ks=ws+','+Math.round(fs*ws*2);
