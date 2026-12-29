@@ -8,6 +8,7 @@ Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro 
 
 - Primeira fase que ensina os comandos: um campo de treino na vila, com 18 lições, bonecos de palha e porteiras, e o Barão no final
 - Combate com fôlego, rolamento, arrancada, escudo e aparo
+- Café para curar: segure o botão para beber; acertar inimigos enche a xícara, e apanhar no meio derrama o gole
 - Fogueiras para salvar, fagulhas que você perde ao morrer e um mapa interligado com atalho e segredos
 - Níveis com pontos para Força, Defesa, Fôlego e Habilidade
 - Mochila com 7 armas, 10 roupas e 4 habilidades, baús e fabricação com lixo
@@ -26,7 +27,7 @@ Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro 
 | Arrancada | Shift |
 | Rolar | Ctrl |
 | Salto com impulso | Shift + Espaço |
-| Tomar chá | Q |
+| Beber café (recupera a vida) | Segure Q |
 | Item de cura | R |
 | Habilidade | F |
 | Mochila / nível | I ou Tab / N |
@@ -34,7 +35,7 @@ Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro 
 | Subir e descer escada | W e S |
 | Pausa / som | Esc / M |
 
-No celular aparecem botões na tela. Controle de videogame também funciona.
+No celular aparecem uma alavanca e botões com ícones (nas Opções dá para voltar aos controles antigos). Controle de videogame também funciona.
 
 ## Como rodar
 
