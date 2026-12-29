@@ -2653,10 +2653,20 @@ function draw(){
   if(mode!=='title'&&dim>.01){dq.globalCompositeOperation='copy';dq.fillStyle=`rgba(16,14,44,${dim})`;dq.fillRect(0,0,W,H);dq.globalCompositeOperation='destination-out';
   light(P.x,P.y-10,46);if(!isDay()||nf)for(const t of torches)light(t.x,t.y-4,52);for(const l of lamps)light(l.x,l.y+4,40);if(F.owl)light(6*T+8,15*T,34);if(naSaida())for(const[x,y,w,h]of JAN)light((x+w/2)*T,(y+h/2)*T,30+w*8);FIRES.forEach((f,i)=>F.lit[i+1]&&light(f.x,f.y-10,80));for(const s of shots)light(s.x,s.y,20);if(!F.key)light(CN?CN.cx:9*T,(CN?CN.cy:30*T)-6,20);if(CN)for(const e of[CN.a,CN.o])light(e.x,e.y-12,40);if(drop)light(drop.x,drop.y-8,30);if(naFase2()){light(P.x,P.y-10,72);if(!F.sop[0])VELAS.forEach((v,i)=>!VEL[i]&&light(v*T,26*T-40,52));if(SOP)light(SOP.x-SOP.f*12,26*T-12,44);for(const n of JANS)light(n*T+15,20*T,46);if(F.sop[2])light(709.4*T,25*T,40)}if(naVila())LAMPI.forEach((l,i)=>light(l.x,l.y-46,F.lamp[i]?150:16));for(const b of BAUS)if(!F.chest[b.id]&&bauVisivel(b))light(b.x,b.y-7+alturaBau(b)[0],b.chefe?44:18);for(const l of LOJAS)if(!l.dia!==isDay())light(l.x,l.y-32,56);if(boss)light(boss.x,boss.y-30,60)}
   if(mode!=='title'&&dim>.01)ctx.drawImage(dark,0,0,W,H,0,0,W,H);
+  telaFerida();
   if(IN){const q=IN.t-IN.susto;if(q>0&&q<.8&&!naFala()){const X=P.x-cam.x,Y=P.y-cam.y-44-Math.min(1,q*9)*4;R(X-2,Y-1,5,9,'#1a1226');R(X-1,Y,3,7,'#ffe37a');R(X-2,Y+9,5,5,'#1a1226');R(X-1,Y+10,3,3,'#ffe37a')}if(IN.c.cima)IN.c.cima(IN.b,IN.tv??IN.t)}
   for(const n of nums)num(n.x-cam.x,n.y-cam.y,n.n,n.c);
   cam.x=ox;cam.y=oy;
 }
+/* pouca vida: as bordas da tela ficam avermelhadas e pulsam como um coração. Quanto menos vida, mais forte e mais para dentro.
+   O desenho é pontilhado, no estilo do jogo, e fica guardado: só a transparência muda a cada quadro */
+const FERIDO=.3,FER={};let ferK=0,ferT=0,ferB=0;
+function bordaFerida(){const k=W+'x'+H;if(FER[k])return FER[k];const c=mk(W,H),q=c.getContext('2d'),im=q.createImageData(W,H),d=im.data,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=Math.abs(x+.5-W/2)/(W/2),v=Math.abs(y+.5-H/2)/(H/2),e=clamp((Math.pow(Math.pow(u,5)+Math.pow(v,4.2),1/4.6)-.79)/.23,0,1)*5,n=Math.min(5,Math.floor(e+(B[(x&3)+(y&3)*4]+.5)/16)),i=(y*W+x)*4;if(!n)continue;d[i]=[0,232,224,208,184,156][n];d[i+1]=[0,48,38,28,20,14][n];d[i+2]=[0,48,40,36,32,28][n];d[i+3]=[0,44,92,144,190,224][n]}
+  q.putImageData(im,0,0);return FER[k]=c}
+function telaFerida(){const dt=clamp(time-ferT,0,.1);ferT=time;const f=clamp(P.hp/maxHp(),0,1),on=f>0&&f<=FERIDO&&P.st!=='dead'&&!IN&&!DF&&!CN&&!['title','end'].includes(mode),u=1-f/FERIDO;ferK+=((on?.62+.38*u:0)-ferK)*Math.min(1,dt*(on?5:3));if(ferK<.01)return;
+  // duas batidas e uma pausa, mais depressa quanto pior estiver
+  ferB=(ferB+dt*(.85+.55*(on?u:0)))%1;const b=OPT.anim?Math.max(Math.pow(Math.max(0,Math.sin(ferB*6.283*1.5)),2)*(ferB<.34?1:ferB>.66?.65:0),0):.5;ctx.globalAlpha=ferK*(.62+.38*b);ctx.drawImage(bordaFerida(),0,0);ctx.globalAlpha=1}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ================= interface ================= */
