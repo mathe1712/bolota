@@ -488,6 +488,27 @@ function brick(q,x,y,a,b,c){q.fillStyle=a;q.fillRect(x,y,T,T);q.fillStyle=c;
   const h=hash(x,y);if(h>.7){q.fillRect(x+3+h*6|0,y+4,3,1);q.fillRect(x+4,y+11,2,1)}}
 let epoca=-1;
 function drawWorld(){if(epoca!==F.pro){epoca=F.pro;for(const k in ARV)if(ARV[k].x>VX*T)delete ARV[k];FOLHAS=[]}for(const z of ZONAS)z.suja=1;if(F.owl)JAN.forEach((_,i)=>feixe(i))}
+/* ---- espinhos: ferro no mosteiro, estacas amarradas no campo de treino, espinheiro na vila abandonada e no bosque ----
+   cada quadradinho tem 3 pontas grandes (altura sorteada) e pontas menores atrás */
+const altE=(x,y,i)=>9+(hash(x*3+i,y+7)*5|0),tipoE=x=>x<VX?0:!F.pro?1:x<F2X?2:3;
+const CORE=[['#1a1226','#565e80','#8b95b6','#c3cce0','#ffffff','#3b3f5c','#666e90'],['#2f1b1c','#7a4630','#b06f3f','#dba062','#ffe4b8','#5c3426','#8a5236'],
+ ['#231c22','#574e3a','#91845a','#cdbb80','#fff4d0','#40522f','#6f8f50'],['#1c1428','#54385c','#8a5a80','#c98a94','#ffe8d0','#3d2a4c','#6b4a78']];
+function espinho(q,x,y){const X=x*T,B=y*T+14,k=tipoE(x),[O,es,me,cl,bri,b1,b2]=CORE[k],r_=(a,b,w,h,c)=>{q.fillStyle=c;q.fillRect(a,b,w,h)},viz=d=>at(x+d,y)===3;
+  // uma ponta: contorno, luz na esquerda, sombra na direita e a pontinha clara. torto entorta o espinheiro; reto deixa a estaca com corpo
+  const ponta_=(cx,h,g_,tras,torto=0,reto=0)=>{for(let j=0;j<=h;j++){const u=reto?Math.min(1,(h-j)/5):1-j/h,w=Math.round(u*g_),c=X+cx+Math.round(torto*(j/h)*(j/h)*3),Y=B-j;r_(c-w-1,Y,w*2+3,1,O);r_(c-w,Y,w*2+1,1,tras?es:me);if(!tras){r_(c-w,Y,1,1,cl);if(w>0)r_(c+w,Y,1,1,es);if(w>1&&j>1&&hash(cx+X,j)>.8)r_(c,Y,1,1,es)}
+      if(j===h){r_(c,Y-1,1,1,O);r_(c,Y,1,1,tras?cl:bri)}else if(j===h-1&&!tras)r_(c-w,Y,1,1,bri)}};
+  for(const[i,cx]of[[0,4],[1,10],[2,15]])ponta_(cx,altE(x+40,y,i)-4,1,1,k>1?(i&1?1:-1):0,k===1);
+  if(k>1)for(let f=0;f<2;f++)for(let i=0;i<T;i++){const w=X+i,v=Math.round(B-3-f*3+Math.sin(w*(.33-f*.09)+f*2.2)*(2.4+f)),n=(w*7+f*11)%13; // ramos emaranhados, contínuos de um lado ao outro
+    r_(w,v-1,1,4,O);r_(w,v,1,2,b2);r_(w,v,1,1,hash(w>>1,f)>.55?cl:me);if(n===0){r_(w,v-4,1,3,O);r_(w,v-3,1,2,cl);r_(w,v-4,1,1,bri)}else if(n===6){r_(w,v+2,1,2,O);r_(w,v+2,1,1,cl)}}
+  for(const[i,cx]of[[0,2],[1,7],[2,12]])ponta_(cx,altE(x,y,i),2,0,k>1?(hash(x+i,y)>.5?1:-1):0,k===1);
+  // base
+  if(k===0){r_(X,B-1,T,3,O);r_(X,B,T,2,b1);r_(X,B,T,1,b2);for(const c of[4,12]){r_(X+c,B,2,1,'#aab4cc');r_(X+c,B+1,2,1,'#2a2d46')}for(let i=0;i<4;i++)if(hash(x*5+i,y)>.62)r_(X+i*4+1,B-2-(hash(i,x)*2|0),1,2+(hash(x,i)*2|0),'#8f5a48')
+    if(hash(x,y+3)>.72){r_(X+3,B-2,2,2,'#5d9a5a');r_(X+5,B-1,2,1,'#5d9a5a')}else if(hash(x,y+5)>.84){r_(X+8,B-3,6,3,O);r_(X+9,B-2,4,1,'#f4e4c8');r_(X+8,B-3,1,1,'#f4e4c8');r_(X+13,B-1,1,1,'#f4e4c8')}}
+  else if(k===1){for(let i=0;i<T;i++){const v=B-4+Math.round(Math.sin((X+i)*.39)*.8);r_(X+i,v-1,1,4,O);r_(X+i,v,1,2,(X+i)%3?'#e0c08a':'#b08a58')}r_(X+7,B-5,2,5,'#e0c08a');r_(X+8,B-5,1,5,'#b08a58');r_(X,B,T,2,b1);for(let i=0;i<T;i+=3)r_(X+i,B-(hash(X+i,2)*2|0),2,2,hash(i,x)>.5?b2:'#a56c43')}
+  else{for(let i=0;i<T;i++){const n=hash(X+i,9)*3|0;r_(X+i,B-n+1,1,n+1,hash(X+i,4)>.5?b1:b2)}if(k===3)for(let i=0;i<3;i++)if(hash(x+i,17)>.45){r_(X+i*5+1,B,3,1,'#a85f38');r_(X+i*5+2,B-1,1,1,'#d99c55')}if(k===2&&hash(x,21)>.6){r_(X+6,B-7,3,3,O);r_(X+6,B-7,2,2,'#c4505a');r_(X+6,B-7,1,1,'#ff9a8a')}}
+  if(!viz(-1))r_(X,B-8,1,10,O);if(!viz(1))r_(X+15,B-8,1,10,O)}
+// brilho que corre pelas pontas
+function brilhoEsp(){if(!OPT.anim)return;const a=Math.floor(cam.x/T),b=Math.floor(cam.y/T);for(let y=Math.max(0,b);y<=Math.min(MH-1,b+Math.ceil(H/T));y++)for(let x=Math.max(0,a);x<=Math.min(MW-1,a+Math.ceil(W/T));x++){if(at(x,y)!==3)continue;const f=(time*.9-x*.16+hash(x,y)*.25)%2.6;if(f<0||f>.32)continue;const X=x*T+7-Math.round(cam.x),Y=y*T+14-altE(x,y,1)-Math.round(cam.y),n=Math.round(Math.sin(f/.32*Math.PI)*2);R(X-n,Y,n*2+1,1,'#fff');R(X,Y-n,1,n*2+1,'#fff')}}
 function pintaMapa(cvM,x0,x1){
   const q=cvM.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,cvM.width,cvM.height);q.setTransform(1,0,0,1,-x0*T,0);
   for(let y=0;y<MH;y++)for(let x=x0;x<x1;x++){
@@ -495,7 +516,7 @@ function pintaMapa(cvM,x0,x1){
     if(v!==1){
       if(bk===1){bq?brick(q,px,py,'#2e2538','#372c42','#241d2e'):x>=F2X?brick(q,px,py,'#322f4c','#3a3757','#27253d'):ru?brick(q,px,py,'#3d3546','#463d50','#302a39'):dy?brick(q,px,py,'#6e4434','#7a4e3a','#5c382e'):brick(q,px,py,'#25243f','#2d2c4b','#1c1b33');
         if(h>.93){q.fillStyle='#4c7a5a';q.fillRect(px+2,py,3,6);q.fillRect(px+3,py+6,1,4);q.fillRect(px+9,py,2,4)}}
-      if(v===3){for(let i=0;i<4;i++){for(let k=0;k<8;k++){q.fillStyle=k<3?'#f4e4c8':'#c08a78';q.fillRect(px+i*4+1.5-(k>>2)|0,py+8+k,1+(k>>2)*2,1)}}}
+      if(v===3)espinho(q,x,y)
       continue}
     // terra profunda x borda
     let near=9;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(at(x+a,y+b)!==1&&x+a>=0&&y+b>=0&&x+a<MW&&y+b<MH)near=Math.min(near,Math.max(Math.abs(a),Math.abs(b)));
@@ -1244,10 +1265,10 @@ function bauDeChefe(b){const ab=F.chest[b.id]!==undefined,resto=Array.isArray(F.
   if(b.q0&&dy<-4){const n=5+12*(1+dy/b.qh);ctx.globalAlpha=.4;E(X,Y,n,2,'#0b0916');ctx.globalAlpha=1}
   if(!ab&&!b.q0){ // raios de luz girando atrás, só acima do chão
     ctx.save();ctx.beginPath();ctx.rect(0,0,W,Y);ctx.clip();for(let i=0;i<8;i++){const a=time*.35+i*.785,w=.13+.05*Math.sin(time*2+i);ctx.globalAlpha=.13;ctx.fillStyle=i&1?j:'#ffe37a';ctx.beginPath();ctx.moveTo(X,Y-10);ctx.lineTo(X+Math.cos(a-w)*46,Y-10+Math.sin(a-w)*46);ctx.lineTo(X+Math.cos(a+w)*46,Y-10+Math.sin(a+w)*46);ctx.fill()}ctx.globalAlpha=.16;E(X,Y-10,24,19,'#ffe37a');ctx.restore()}
-  spr(X,Y+dy,1,()=>{R(-13,-11,26,11,c);R(-13,-11,26,1,l);R(-13,-3,26,3,e);for(const x of[-6,0,6])R(x,-10,1,8,e);
-    for(const x of[-13,10]){R(x,-11,3,11,'#e0a030');R(x,-11,1,11,'#ffe37a')}R(-13,-1,26,1,'#a8683f');
-    if(ab){R(-12,-14,24,4,'#1a1226');if(resto){R(-9,-14,18,3,'#ffcf4a');R(-6,-15,8,1,'#fff3a8')}R(-13,-24,26,9,e);R(-13,-24,26,2,c);R(-13,-16,26,1,'#e0a030');for(const x of[-13,10]){R(x,-24,3,9,'#e0a030');R(x,-24,1,9,'#ffe37a')}}
-    else{E(0,-11,13,9,c,-9,0);E(0,-12,12,7,l,-9,-2);E(0,-10,12,7,c,-9,0);R(-13,-12,26,2,'#3a1a2c');for(const x of[-13,10]){R(x,-16,3,5,'#e0a030');R(x,-16,1,5,'#ffe37a')}R(-9,-20,18,2,'#e0a030');R(-9,-20,18,1,'#ffe37a');
+  spr(X,Y+dy,1,()=>{R(-13,-11,26,11,c);R(-13,-11,26,1,l);R(-13,-3,26,3,e);for(const x of[-6,0,6])R(x,-10,1,8,e);R(-13,-7,26,1,e);for(let i=0;i<7;i++)R(-9+Math.floor(hash(i,b.x0)*17),-9+(i%3)*2,3,1,i&1?l:e);R(-14,-1,5,2,'#a8683f');R(9,-1,5,2,'#a8683f');R(-14,-1,5,1,'#ffe37a');R(9,-1,5,1,'#ffe37a');
+    for(const x of[-13,10]){R(x,-11,3,11,'#e0a030');R(x,-11,1,11,'#ffe37a');R(x+2,-11,1,11,'#a86a24');for(const y of[-9,-4]){R(x+1,y,1,1,'#fff3b0');R(x+1,y+1,1,1,'#8a5236')}}R(-10,-1,20,1,'#a8683f');for(const x of[-7,6]){R(x,-10,2,9,'#c48a2c');R(x,-10,1,9,'#ffd76e');R(x,-6,1,1,'#fff3b0')}
+    if(ab){R(-12,-14,24,4,'#1a1226');if(resto){R(-9,-14,18,3,'#ffcf4a');R(-6,-15,8,1,'#fff3a8')}R(-13,-24,26,9,e);R(-13,-24,26,2,l);R(-10,-22,20,6,'#4a2034');R(-10,-22,20,1,'#2a1220');for(let i=-9;i<10;i+=3)R(i,-21,1,5,'#6b2f48');R(-13,-16,26,1,'#e0a030');for(const x of[-13,10]){R(x,-24,3,9,'#e0a030');R(x,-24,1,9,'#ffe37a')}}
+    else{E(0,-11,13,9,c,-9,0);E(0,-12,12,7,l,-9,-2);E(0,-10,12,7,c,-9,0);R(-13,-12,26,2,'#3a1a2c');for(const x of[-13,10]){R(x,-16,3,5,'#e0a030');R(x,-16,1,5,'#ffe37a')}for(const x of[-7,6]){R(x,-19,2,8,'#c48a2c');R(x,-19,1,8,'#ffd76e');R(x,-15,1,1,'#fff3b0')}for(let i=0;i<5;i++)R(-9+Math.floor(hash(i,b.x0+5)*16),-17+(i%3)*2,3,1,e);R(-9,-20,18,2,'#e0a030');R(-9,-20,18,1,'#ffe37a');for(let i=-8;i<9;i+=4)R(i,-19,1,1,'#8a5236');
       for(const[x,h]of[[-5,3],[0,5],[5,3]]){R(x-1,-20-h,2,h,'#ffcf4a');R(x-1,-21-h,2,1,'#fff3b0')}}
     E(0,-9,5,5.4,'#8a5236');E(0,-9,4,4.6,'#ffcf4a');E(0,-9,2.4,2.8,j);R(-1,-11,1,2,'#fff')},{rot,sy:sq,sx:2-sq});
   if(!ab&&!b.q0){const q=time*1.3%1,i=Math.floor(time*1.3)%4,[x,y]=[[-10,-18],[9,-14],[3,-22],[-6,-6]][i],n=Math.round(Math.sin(q*Math.PI)*3);if(n){R(X+x-n,Y+y,n*2+1,1,'#fff');R(X+x,Y+y-n,1,n*2+1,'#fff')}}}
@@ -1331,11 +1352,32 @@ function icone(id){if(ICC[id]&&!(id==='agulha'))return ICC[id];const t=id==='moe
   g=o;silh(B,'#1a1226');const c=mk(n,n),q=c.getContext('2d');for(const[x,y]of[[-1,0],[1,0],[0,-1],[0,1]])q.drawImage(B.b,x,y);q.drawImage(B.a,0,0);return ICC[id]=c}
 const ic=(id,cl='')=>`<canvas class="ic ${cl}" data-ic="${id}"></canvas>`;
 function pintar(e){e.querySelectorAll('[data-ic]').forEach(c=>{const s=icone(c.dataset.ic);c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0)})}
-function desenhaBau(b){if(!bauVisivel(b))return;if(b.chefe)return bauDeChefe(b);const ab=F.chest[b.id]!==undefined,resto=Array.isArray(F.chest[b.id]);spr(b.x-cam.x,b.y-cam.y,1,()=>{
-   R(-9,-8,18,8,'#a8683f');R(-9,-8,18,1,'#d99a58');R(-9,-2,18,2,'#6e4034');R(-9,-8,2,8,'#ffd76e');R(7,-8,2,8,'#ffd76e');
-   if(ab){R(-8,-10,16,3,'#2a1a2c');if(resto)R(-5,-10,10,2,'#ffd76e');R(-9,-17,18,6,'#8a5236');R(-9,-17,18,2,'#a8683f');R(-9,-17,2,6,'#ffd76e');R(7,-17,2,6,'#ffd76e')}
-   else{E(0,-8,9,6,'#a8683f',-9,0);E(0,-9,8,5,'#c98a4f',-9,0);R(-9,-11,2,3,'#ffd76e');R(7,-11,2,3,'#ffd76e');R(-9,-8,18,1,'#6e4034');R(-2,-10,4,5,'#ffd76e');R(-1,-8,2,2,'#6e4034')}});
-  if(!ab&&Math.sin(time*2.6+b.x)>.8){const x=b.x-cam.x+5,y=b.y-cam.y-14;R(x-2,y,5,1,'#fff');R(x,y-2,1,5,'#fff')}}
+/* baú comum: tábuas com veio, cintas de metal com rebites, tampa curva e fechadura. A madeira e o metal mudam com o lugar.
+   Os que guardam arma, roupa ou habilidade têm uma pedra azul na fechadura */
+const TEMAB={sol:[['#5a3024','#8f5636','#b8763f','#dba062'],['#8a5a20','#d99a30','#ffcf5a','#fff0b0']],ferro:[['#33283a','#5c434a','#7d5c56','#a37d6c'],['#363c5e','#6f7a9e','#a8b4d0','#eef2fa']],
+ velho:[['#382d2a','#655143','#877059','#aa9378'],['#4e3026','#8a5438','#b98050','#e2b684']],bosque:[['#2c1e38','#51385b','#735379','#987398'],['#7a4e26','#c48638','#f0c062','#fff0c0']]};
+const temaBau=b=>b.x<313*T?'ferro':b.x<VX*T||isDay()?'sol':b.x<F2X*T?'velho':'bosque';
+function desenhaBauzinho(b,ab,resto){const X=b.x-cam.x,Y=b.y-cam.y;if(X<-60||X>W+60)return;const nm=temaBau(b),[[m0,m1,m2,m3],[f0,f1,f2,f3]]=TEMAB[nm],raro=b.c.some(q=>IT[q[0]]&&uniq(q[0])),u=ab?clamp((time-(b.t||-9))/.32,0,1):0,ag=ab&&b.t?time-b.t:9;
+  if(ag<1.5){const k=Math.sin(Math.min(1,ag/1.5)*Math.PI),o=g;g=ctx;for(let i=0;i<7;i++){const a=-1.57+(i-3)*.23+Math.sin(time*2+i)*.05;ctx.globalAlpha=.2*k;L(X+(i-3)*3,Y-11,X+(i-3)*3+Math.cos(a)*30*k,Y-11+Math.sin(a)*30*k,i&1?'#fff3b0':'#ffd76e',3)}ctx.globalAlpha=1;g=o} // luz saindo de dentro
+  spr(X,Y,1,()=>{const cinta=(x,w,y,h)=>{R(x,y,w,h,f1);R(x,y,1,h,f2);if(w>2)R(x+w-1,y,1,h,f0)},rebite=(x,y)=>{R(x,y,1,1,f3);R(x,y+1,1,1,f0)};
+    // tampa aberta, atrás da caixa: o forro aparece por dentro
+    if(u>0){const h=Math.round(11*Math.min(1,.35+u*.65)),t=-11-h;R(-12,t+1,24,h,m0);R(-11,t,22,1,m1);R(-11,t+2,22,h-2,'#4a2034');R(-11,t+2,22,1,'#2a1220');for(let i=-10;i<11;i+=4)R(i,t+3,1,h-3,'#6b2f48');for(const x of[-12,9])cinta(x,3,t+1,h);R(-12,t+1,24,1,f1);R(-11,t+1,22,1,f2);rebite(-11,t+4);rebite(10,t+4);R(-1,t+h-3,3,3,f1);R(-1,t+h-3,1,2,f3)}
+    // caixa: três tábuas
+    R(-12,-11,24,11,m0);for(let i=0;i<3;i++){const y=-10+i*3;R(-12,y,24,3,i===2?m1:m2);R(-12,y,24,1,m3);R(-12,y+2,24,1,m1);for(let k=0;k<4;k++){const x=-9+Math.floor(hash(k+i*5,b.x)*17);R(x,y+1,2+(k&1)*2,1,m1)}}R(-12,-1,24,1,m0);R(-12,0,4,1,f0);R(8,0,4,1,f0);
+    for(const x of[-12,9]){cinta(x,3,-11,11);rebite(x+1,-9);rebite(x+1,-3)}for(const x of[-6,5]){cinta(x,2,-11,10);rebite(x,-6)}R(-12,-2,24,1,f1);R(-12,-2,24,1,f1);R(-9,-2,3,1,f2);
+    if(u>0){R(-12,-12,24,2,f1);R(-12,-12,24,1,f2);R(-10,-14,20,3,'#140c1c');if(resto||ag<.6){for(let i=0;i<9;i++){const x=-9+i*2,h=1+(hash(i,5)*3|0);R(x,-12-h,3,h+1,'#d9962c');R(x,-12-h,2,1,'#ffe37a')}R(-2,-16,1,1,'#fff')}else{R(-10,-12,20,1,'#2e1f38')}}
+    else{ // tampa fechada, arredondada, com as mesmas cintas
+      for(let j=0;j<9;j++){const w=[12,12,12,12,11,11,10,9,7][j],y=-12-j;R(-w,y,w*2,1,j>6?m3:j%3===2?m1:j>3?m2:m1);if(j===7)R(-w+1,y,w*2-4,1,m3)}for(let k=0;k<5;k++)R(-9+Math.floor(hash(k,b.x+3)*16),-13-(k%3)*2,3,1,m0);
+      for(const x of[-12,9]){R(x,-16,3,5,f1);R(x,-16,1,5,f2);R(x+(x<0?1:0),-18,2,2,f1);R(x+(x<0?2:0),-19,1,1,f2);rebite(x+1,-14)}for(const x of[-6,5]){R(x,-20,2,9,f1);R(x,-20,1,9,f2);R(x,-20,2,1,f3);rebite(x,-16)}
+      R(-13,-12,26,2,f0);R(-13,-12,26,1,f2);R(-12,-10,24,1,'#1a1226');
+      // fechadura
+      R(-4,-15,8,8,f0);R(-3,-15,6,7,f1);R(-3,-15,6,1,f3);R(-3,-14,1,5,f2);R(-2,-8,4,1,f0);if(raro){E(0,-11,2.6,2.8,'#1a1226');E(0,-11,1.8,2,'#4fb0d8');R(-1,-12,1,1,'#e8fbff')}else{E(0,-12,1.4,1.4,'#1a1226');R(-1,-11,2,3,'#1a1226')}}
+    // o que o lugar deixou em cima
+    if(u>0&&u<1);else if(nm==='velho'){for(let i=0;i<9;i++){const x=-11+i*2.6;if(hash(i,b.x)>.45){const y=u>0?-23:[-13,-18,-20,-20,-20,-20,-20,-18,-13][i];R(x,y,3,1,'#748f4e');R(x+1,y-1,1,1,'#a5b266');if(hash(i,7)>.6)R(x+1,y+1,1,3,'#5f7d49')}}for(let i=0;i<4;i++)R(-12+i,-1-(i&1),1,2,'#5f7d49')}
+    else if(nm==='bosque'){for(const[x,y,c]of u>0?[[-8,-23,'#c47f42'],[6,-23,'#a85f38']]:[[-7,-20,'#c47f42'],[-4,-21,'#d99c55'],[3,-21,'#a85f38'],[8,-18,'#c47f42']]){R(x,y,4,1,c);R(x+1,y-1,2,1,'#e9b86c')}R(-13,-1,3,1,'#a85f38');R(10,-1,3,1,'#d99c55')}
+    else if(nm==='ferro'&&!u){for(let i=0;i<4;i++){R(-9+i,-9+i*2,1,1,'#c9c4d455');R(-11,-9+i*2,3,1,'#c9c4d433')}}});
+  if(ab)return;const br=raro?.55:.8,v=Math.sin(time*2.6+b.x);if(v>br){const n=v>br+.12?2:1,x=X+(Math.floor(time*.42+b.x)%2?6:-7),y=Y-19;R(x-n,y,n*2+1,1,'#fff');R(x,y-n,1,n*2+1,'#fff')}}
+function desenhaBau(b){if(!bauVisivel(b))return;if(b.chefe)return bauDeChefe(b);const ab=F.chest[b.id]!==undefined,resto=Array.isArray(F.chest[b.id]);desenhaBauzinho(b,ab,resto)}
 /* ================= lojinhas: uma por área =================
    v: o que vende [id, quantidade, preço]. O primeiro de cada uma só existe ali. */
 const jarra=(x,c,t='#fff3d9')=>{R(x-3,-22,6,6,c);R(x-3,-22,2,6,'#ffffff55');R(x-3,-24,6,2,t)},frutas=(x,a,b)=>{E(x-3,-18,2.4,2.4,a);E(x+3,-18,2.4,2.4,b);E(x,-21,2.4,2.4,a);R(x-4,-19,1,1,'#fff');R(x-1,-22,1,1,'#fff')};
@@ -2114,8 +2156,9 @@ function bebe(p,dt){p.vx=0;if(!held.tea||!p.gr){p.fq=0;set('idle');return}
   if(p.hp>=maxHp()||goles()<1)set('idle')}
 // levou dano bebendo: o café daquele gole já foi
 function derrama(){if(P.st!=='tea'||P.item)return;if(P.fq){noise(.25,.18,1500);puff(P.x+P.face*6,P.y-11,16,['#8a5236','#b8743c','#5a3424'],85);if(!F.derramou){F.derramou=1;tipMsg('Ai! O golpe derramou o café desse gole.',2.6)}}P.fq=0}
-// arrancada: disparo rápido para a frente, no chão ou uma vez no ar. Não protege de golpes; para desviar, role
-function arranca(dir){const p=P,ar=!p.gr;use(18*(ROUPA().rol||1));if(dir)p.face=dir;p.dd=p.face;p.leap=false;p.dcd=.5;if(ar)p.ad=1;set('dash');p.vy=0;p.solta=0;p.gh=[];S.dash();puff(p.x-p.dd*4,p.y-(ar?8:1),9,['#d9d3c4','#fff'],70,{g:ar?0:120})}
+// arrancada: disparo rápido para o lado, no chão ou uma vez no ar. Segurando para cima ela sobe reto; com um lado junto, sobe na diagonal.
+// Não protege de golpes; para desviar, role. p.du: 0 de lado, 1 diagonal, 2 para cima
+function arranca(dir){const p=P,ar=!p.gr;p.du=held.up?dir?1:2:0;use(18*(ROUPA().rol||1));if(dir)p.face=dir;p.dd=p.face;p.leap=false;p.dcd=.5;if(ar||p.du)p.ad=1;set('dash');p.vy=0;if(p.du){p.gr=false;p.coy=0}p.solta=0;p.gh=[];S.dash();puff(p.x-(p.du===2?0:p.dd*4),p.y-(ar&&!p.du?8:1),p.du?13:9,['#d9d3c4','#fff'],70,{g:ar?0:120})}
 const CARGA=.34; // quanto tempo segurar, depois do preparo, para o golpe virar golpe forte
 // ponta da arma, para o brilho do golpe carregado
 function ponta(p){const m=p.mira===undefined?0:p.mira,v=m-2.35;return[p.x+p.face*(Math.cos(m-2)*5+Math.cos(v)*15),p.y-9+Math.sin(m-2)*6+Math.sin(v)*15]}
@@ -2138,7 +2181,7 @@ function updP(dt){
   p.dcd=Math.max(0,(p.dcd||0)-dt);if(p.gr||p.st==='climb')p.ad=0;const podeD=p.sta>0&&p.dcd<=0&&(p.gr||!p.ad);
   p.dar=p.st==='dash'?p.t:(p.dar??9)+dt;
   if(((p.st==='roll'||p.st==='dash')&&p.t<.36||free&&p.dar<.45&&TQN())&&p.coy>0&&p.sta>0&&take('jump',.2))leap(dir);
-  else if(free&&!p.gr&&!p.leap&&p.jt<.15&&p.sta>0&&take('dash')){use(10);leap(dir)}
+  else if(free&&!p.gr&&!p.leap&&p.jt<.15&&p.sta>0&&!held.up&&take('dash')){use(10);leap(dir)}
   else if(free&&!p.gr&&!p.leap&&p.jt<.15&&p.sta>0&&take('roll')){use(13*(ROUPA().rol||1));p.inv=Math.max(p.inv,.32);leap(dir)}
   // Pulo: o comando fica guardado por um instante e só é gasto quando o pulo sai de verdade.
   // Não depende de fôlego e pode sair assim que o golpe termina de acertar.
@@ -2159,7 +2202,9 @@ function updP(dt){
     else if(free&&curUse&&take('use')){const u=curUse;curUse=null;u.f()}
   }
   if(p.st==='block'){p.vx+=clamp(dir*34-p.vx,-700*dt,700*dt);if(!held.block||!p.gr)set('idle')}
-  if(p.st==='dash'){p.vx=p.dd*(p.t<.13?375:260);if(!p.gr)p.vy=0;p.gh.push({x:p.x,y:p.y,t:time});if(p.t>.18||p.wall){p.vx=p.dd*(p.wall?0:140);set('idle')}}
+  if(p.st==='dash'){const v=p.t<.13,teto=p.du&&p.t>.03&&p.vy>=0;if(p.du){p.vx=p.du===1?p.dd*(v?285:200):0;p.vy=-(p.du===1?v?255:180:v?335:235)}else{p.vx=p.dd*(v?375:260);if(!p.gr)p.vy=0}
+    p.gh.push({x:p.x,y:p.y,t:time,u:p.du|0});if(p.t>.18||teto||p.wall&&!p.du){p.vx=p.du===2?0:p.dd*(p.wall?0:140);if(p.du)p.vy=teto?0:-110;set('idle')}}
+  if(p.du&&p.st!=='dash'){p.vy=Math.max(p.vy,-110);p.du=0} // cancelar no meio não dá altura a mais
   if(p.st==='roll'){p.vx=p.face*(p.t<.3?175:80);if(p.t>.42)set('idle')}
   if(p.st==='atk'){
     if(p.t<=dt*1.01){p.carga=0;p.cheio=0;mouse.novo=false}
@@ -2214,7 +2259,7 @@ const LIC=[
  {id:'escudo',z:[CT+35.5,CT+47.5],n:2,k:['block'],t:'Defender',d:'Segure de frente para as bolotas. No tempo certo, você apara!',porta:CT+47},
  {id:'cha',z:[CT+47.5,CT+51.4],n:1,k:['tea','item'],t:'Beber café',d:()=>goles()<1?'Xícara vazia! Volte e bata em um boneco para encher.':'Segure o botão até curar. Acertar golpes enche a xícara!'},
  {id:'rolar',z:[CT+51.2,CT+56.4],n:1,k:['roll'],t:'Rolar',d:'Role pela nuvem de pólen. Rolando, nada acerta você.',ok:x=>x>CT+55.4},
- {id:'dash',z:[CT+55.5,CT+68],n:1,k:['jump','dash'],t:'Arrancada',d:'Pule e arranque no ar para ir mais longe.',ok:x=>x>CT+66&&chao()},
+ {id:'dash',z:[CT+55.5,CT+68],n:1,k:['jump','dash'],t:'Arrancada',d:'Pule e arranque no ar. Segurando para cima, você sobe!',ok:x=>x>CT+66&&chao()},
  {id:'salto',z:[CT+68,CT+80],n:1,k:['dash','jump'],t:'Salto com impulso',d:'Arranque e pule logo em seguida.',ok:x=>x>CT+78&&chao()},
  {id:'escada',z:[CT+79.5,CT+85],n:1,k:['up'],t:'Subir escadas',d:'Suba até o alto do mirante.',ok:(x,y)=>y<18.1&&chao()},
  {id:'descer',z:[CT+84,CT+90.5],n:1,k:['down','jump'],t:'Descer da plataforma',d:()=>TQN()?'Puxe para baixo e pule ao mesmo tempo.':'Aperte os dois juntos para passar para baixo.',ok:(x,y)=>x>CT+84.9&&y>19.5},
@@ -2412,6 +2457,8 @@ function updShots(dt){for(const s of shots){s.t+=dt;s.l-=dt;if(s.k==='bub'){s.vy
   }shots=shots.filter(s=>!s.dead)}
 
 /* ================= desenho de personagens ================= */
+// pose da arrancada: de lado, diagonal e para cima [giro, largura, altura, ângulo da arma, mão]
+const DPOSE=[[.32,1.14,.9,2.95,-5,-8],[.16,.94,1.14,2.35,-5,-5],[0,.84,1.22,1.75,-4,-3]];
 function hero(){
   const p=P,t=p.t,car=p.st==='atk'&&!p.hv&&p.carga>0&&p.t<p.cur.w,run=(p.st==='idle'||car)&&p.gr&&Math.abs(p.vx)>12,k=run?Math.sin(p.an*17):0,air=!p.gr&&p.st!=='climb';
   const bob=run?Math.abs(k)*1.6:Math.sin(p.an*3)>.4?1:0,b0=-Math.round(bob)*(run?1:-1)*1;let b=b0;
@@ -2425,7 +2472,7 @@ function hero(){
   if(p.st==='atk'){const a=p.cur,A=a.w+a.a;const up=p.combo!==1||p.hv;
     const from=up?-2.5:1.4,to=up?1.1:-1.5;let q=p.t<a.w?0:p.t<A?(p.t-a.w)/a.a:1;q=1-(1-q)*(1-q);ang=lerp(from,to,q);hx=p.t<a.w?-3:7;hy=p.t<a.w?-13:-8;if(mi){ang+=am;const v=p.t<a.w?am+(up?-2:1.6):am;hx=Math.cos(v)*(p.t<a.w?5:7);hy=-9+Math.sin(v)*6}if(p.hv&&p.t<a.w){hx+=Math.sin(p.t*60)*.6;sy=.93}}
   if(p.st==='block'){shield=mi?[Math.max(2,Math.round(Math.cos(am)*8)),Math.round(-8+Math.sin(am)*7)]:[8,-8];ang=2.4;hx=-5;hy=-6}
-  if(p.st==='dash'){rot=.32;sx=1.14;sy=.9;ang=2.95;hx=-5;hy=-8}
+  if(p.st==='dash'){[rot,sx,sy,ang,hx,hy]=DPOSE[p.du|0]}
   if(p.st==='roll'){rot=p.t/.42*Math.PI*2*1;sword=false;sy=.85;shut=true}
   if(p.st==='tea'){sword=false;shut=p.t>.25;mouth=true;if(!p.item&&p.fq){sy=1+Math.sin(time*16)*.015;sx=1}}
   if(p.st==='hurt'){rot=-.25;shut=true;ang=2}
@@ -2461,7 +2508,7 @@ function hero(){
   };
   if(pegaHeroi){pegaHeroi(c);return}
   // rastro da arrancada
-  if(p.gh&&p.gh.length){p.gh=p.gh.filter(q=>time-q.t<.2);p.gh.forEach((q,i)=>{if(i%3===0)spr(q.x-cam.x,q.y-cam.y,p.dd,c,{rot:.32,sx:1.14,sy:.9,flash:'#a9e4e0',line:'#a9e4e0',a:.5*(1-(time-q.t)/.2)})})}
+  if(p.gh&&p.gh.length){p.gh=p.gh.filter(q=>time-q.t<.2);p.gh.forEach((q,i)=>{if(i%3===0)spr(q.x-cam.x,q.y-cam.y,p.dd,c,{rot:DPOSE[q.u][0],sx:DPOSE[q.u][1],sy:DPOSE[q.u][2],flash:'#a9e4e0',line:'#a9e4e0',a:.5*(1-(time-q.t)/.2)})})}
   const blink=p.inv>0&&p.st!=='roll'&&p.st!=='block'&&p.st!=='dead'&&Math.floor(p.inv*16)%2;
   spr(p.x-cam.x,p.y+p.vis-cam.y+(p.st==='dead'?-2:0),p.face,c,{rot,sx,sy,flash:p.flash>0?'#fff':0,a:blink?.45:1,line:car&&p.cheio&&time%.16<.09?'#ffd76e':0});
   if(sit&&gl<.3){const o=g;g=ctx;const X=Math.round(p.x+p.face*8-cam.x),Y=Math.round(p.y-12-cam.y);for(let h=0;h<8;h++){ctx.globalAlpha=(1-h/8)*.6;R(X+Math.round(Math.sin(h*.8-time*3)*1.3)-(p.face<0?1:0),Y-h,1,1,'#fff')}ctx.globalAlpha=1;g=o}
@@ -2631,7 +2678,7 @@ function draw(){
   ctx.imageSmoothingEnabled=false;g=ctx;if(isDay()){backdrop(1,true);if(nf>0)backdrop(Math.min(1,nf*1.3),false)}else if(naVila())backdrop(1,'ruina');else if(naFase2())backdrop(1,'bosque');else if(am<=.01)backdrop(1,false);else{if(am<.99)backdrop(1,false);backdrop(am>=.99?1:am,'bosque')}
   mundo();
   if(isDay()){bandeiras();fumaca()}
-  farfalha();desFolhas(false);
+  farfalha();desFolhas(false);brilhoEsp();
   for(const t of torches)fire(t.x,t.y,3,t.x);
   // fogueiras
   FIRES.forEach((f,i)=>(f.x<VX*T||!f.dia!==isDay())&&fogueira(f,i));
@@ -2706,7 +2753,7 @@ function desenhaChave(X,Y,rot=0){spr(X-cam.x,Y+9-cam.y,1,()=>{
    R(2,-10,6,2,'#ffcf4a');R(2,-10,5,1,'#fff3b0');R(2,-8,6,1,'#c07a24');R(4,-7,1,2,'#ffcf4a');R(6,-7,2,3,'#c07a24');R(6,-7,1,3,'#ffcf4a')},{rot})} // haste e dentes
 const brilho=(X,Y,n)=>{X-=cam.x;Y-=cam.y;R(X-n,Y,n*2+1,1,'#fff');R(X,Y-n,1,n*2+1,'#fff');if(n>2){R(X-1,Y-1,3,3,'#fff3b0');R(X,Y,1,1,'#fff')}};
 function chaveNoChao(k=1){const X=9*T,Y=30*T;ctx.globalAlpha=(.09+Math.sin(time*2.6)*.04)*k;for(const n of[12,9,6])E(X-cam.x,Y-6-cam.y,n,n*.7,'#ffe37a');ctx.globalAlpha=1;desenhaChave(X,Y-6);const q=time%2.2;if(q<.4)brilho(X-5,Y-9,Math.round(Math.sin(q/.4*Math.PI)*3));else if(q>1.1&&q<1.4)brilho(X+6,Y-7,Math.round(Math.sin((q-1.1)/.3*Math.PI)*2))}
-const HINT=[[3,9,24,30,()=>F.cell?'':F.key?`Vá até a porta e aperte ${k('E')} para abrir`:`Ande com ${k('A')} ${k('D')} ou as setas e pegue a chavinha com ${k('E')}`],[14,20,24,30,()=>!mobs.some(m=>m.st==='sleep'&&Math.abs(m.x-19.5*T)<40)?'':`Ele dorme! ${k('J')} golpe, ${k('K')} golpe forte. Cada ação gasta a barra verde`],[21,24,24,30,()=>`Segure ${k('Espaço')} para pular mais alto`],[26,30,24,30,()=>`${k('Ctrl')} rola sem levar dano. ${k('Shift')} arranca para a frente. ${k('L')} levanta o escudo. ${k('Shift')} + ${k('Espaço')} salta longe`],[53,60,20,26,()=>`Segure ${k('Q')} para beber café e recuperar vida. Acertar inimigos enche a xícara. Se apanhar bebendo, o gole se perde`],[57,63,20,26,()=>`Escudo na frente? Use o golpe forte ${k('K')} ou apare com ${k('L')} na hora certa`],[143,147,14,26,()=>`${k('S')} + ${k('Espaço')} desce das plataformas`]];
+const HINT=[[3,9,24,30,()=>F.cell?'':F.key?`Vá até a porta e aperte ${k('E')} para abrir`:`Ande com ${k('A')} ${k('D')} ou as setas e pegue a chavinha com ${k('E')}`],[14,20,24,30,()=>!mobs.some(m=>m.st==='sleep'&&Math.abs(m.x-19.5*T)<40)?'':`Ele dorme! ${k('J')} golpe, ${k('K')} golpe forte. Cada ação gasta a barra verde`],[21,24,24,30,()=>`Segure ${k('Espaço')} para pular mais alto`],[26,30,24,30,()=>`${k('Ctrl')} rola sem levar dano. ${k('Shift')} arranca para o lado, ou para cima com ${k('W')}. ${k('L')} levanta o escudo. ${k('Shift')} + ${k('Espaço')} salta longe`],[53,60,20,26,()=>`Segure ${k('Q')} para beber café e recuperar vida. Acertar inimigos enche a xícara. Se apanhar bebendo, o gole se perde`],[57,63,20,26,()=>`Escudo na frente? Use o golpe forte ${k('K')} ou apare com ${k('L')} na hora certa`],[143,147,14,26,()=>`${k('S')} + ${k('Espaço')} desce das plataformas`]];
 let hc='',last={};
 const setT=(id,v)=>{if(last[id]!==v){last[id]=v;$(id).textContent=v}},setW=(sel,v)=>{v=clamp(v*100,0,100).toFixed(1)+'%';if(last[sel]!==v){last[sel]=v;document.querySelectorAll(sel).forEach(e=>e.style.width=v)}};
 /* barras arredondadas, desenhadas em pixels */
@@ -2889,8 +2936,8 @@ function uiKey(a){if(a==='mute'){OPT.mute=!OPT.mute;applyOpt();if($('optX')&&!$(
   if(a==='pause'||a==='inv'&&mode==='loja'){if(mode==='loja')fechaLoja();else if(mode==='inv')closeInv();else if(mode==='play'&&P.st!=='dead')pause();else if(mode==='pause')resume();else if(mode==='fire')leave();else if(mode==='title'&&!$('menu').hidden){if($('svX'))fechaSaves();else{closeMenu();$('bOpt').focus()}}return}
   if(['up','down','left','right'].includes(a)&&mode!=='play'){const box=!$('menu').hidden?$('menu'):!$('title').hidden?$('title'):null;if(!box)return;if(mode==='inv'||mode==='loja'||box.classList.contains('opc')||box.classList.contains('saves')){nav(box,a);return}
 const b=[...box.querySelectorAll('button:not(:disabled):not([hidden])')];let i=b.indexOf(document.activeElement);if(i<0)i=b.findIndex(q=>q.classList.contains('on'));if(i<0&&(a==='up'||a==='left'))i=0;b[(i+(a==='up'||a==='left'?-1:1)+b.length)%b.length]?.focus()}}
-const CTRL=`<dl><dt>Andar</dt><dd>A D ou setas</dd><dt>Pular</dt><dd>Espaço (segure: mais alto)</dd><dt>Golpe / forte</dt><dd>J / K, ou clique / segurar o clique</dd><dt>Mirar a arma</dt><dd>Mouse</dd><dt>Escudo e aparo</dt><dd>L ou C (ou botão direito)</dd><dt>Arrancada</dt><dd>Shift</dd><dt>Rolar</dt><dd>Ctrl</dd><dt>Salto com impulso</dt><dd>Shift + Espaço</dd><dt>Beber café</dt><dd>Segure Q (golpes enchem a xícara)</dd><dt>Item de cura</dt><dd>R</dd><dt>Habilidade</dt><dd>F</dd><dt>Mochila / nível</dt><dd>I ou Tab / N</dd><dt>Interagir</dt><dd>E</dd><dt>Escada</dt><dd>W S</dd><dt>Pausa / som</dt><dd>Esc / M</dd></dl><p>Controle de videogame também funciona.</p>`;
-const LEG=[['right left','Andar','Arraste o dedo no lado esquerdo'],['up down','Escada','Para cima e para baixo'],['jump','Pular','Segure para ir mais alto'],['atk','Atacar','Segure e solte: golpe forte'],['block','Escudo','Na hora certa, apara o golpe'],['roll','Rolar','Passa sem levar dano'],['dash','Arrancada','Com o pulo, salta longe'],['tea','Café','Segure para curar. Golpes enchem'],['item','Cura rápida','Aparece quando você tem um item'],['abil','Habilidade','Aparece quando você equipa uma'],['use','Interagir','Aparece perto de algo para usar']];
+const CTRL=`<dl><dt>Andar</dt><dd>A D ou setas</dd><dt>Pular</dt><dd>Espaço (segure: mais alto)</dd><dt>Golpe / forte</dt><dd>J / K, ou clique / segurar o clique</dd><dt>Mirar a arma</dt><dd>Mouse</dd><dt>Escudo e aparo</dt><dd>L ou C (ou botão direito)</dd><dt>Arrancada</dt><dd>Shift (com W ou ↑, vai para cima)</dd><dt>Rolar</dt><dd>Ctrl</dd><dt>Salto com impulso</dt><dd>Shift + Espaço</dd><dt>Beber café</dt><dd>Segure Q (golpes enchem a xícara)</dd><dt>Item de cura</dt><dd>R</dd><dt>Habilidade</dt><dd>F</dd><dt>Mochila / nível</dt><dd>I ou Tab / N</dd><dt>Interagir</dt><dd>E</dd><dt>Escada</dt><dd>W S</dd><dt>Pausa / som</dt><dd>Esc / M</dd></dl><p>Controle de videogame também funciona.</p>`;
+const LEG=[['right left','Andar','Arraste o dedo no lado esquerdo'],['up down','Escada','Para cima e para baixo'],['jump','Pular','Segure para ir mais alto'],['atk','Atacar','Segure e solte: golpe forte'],['block','Escudo','Na hora certa, apara o golpe'],['roll','Rolar','Passa sem levar dano'],['dash','Arrancada','Para o lado, ou segure para cima'],['tea','Café','Segure para curar. Golpes enchem'],['item','Cura rápida','Aparece quando você tem um item'],['abil','Habilidade','Aparece quando você equipa uma'],['use','Interagir','Aparece perto de algo para usar']];
 const AJUDA=()=>!isT()?CTRL:TQN()?`<dl class="tqh">${LEG.map(([a,n,d])=>`<dt><canvas class="tqi" data-tq="${a}"></canvas></dt><dd><b>${n}</b>${d}</dd>`).join('')}</dl>`:`<dl>${[['Andar','◀ ▶'],['Interagir / subir','▲'],['Descer','▼'],['Pular','Pulo (segure: mais alto)'],['Golpe / forte','Golpe / Forte'],['Escudo e aparo','Escudo'],['Arrancada','Dash'],['Rolar','Rolar'],['Salto com impulso','Dash + Pulo'],['Beber café','Café (segure)'],['Item de cura','Cura'],['Habilidade','Poder']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p>Nas Opções dá para trocar pelos controles novos, com ícones.</p>`;
 /* ---- opções ---- */
 let optBack=null,optMsg='';

@@ -27,7 +27,7 @@ Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro 
 | Golpe / golpe forte | J / K, ou clique / segurar o clique e soltar |
 | Mirar a arma | Mouse |
 | Escudo e aparo | L ou C, ou botão direito |
-| Arrancada | Shift |
+| Arrancada | Shift (segurando W ou ↑, vai para cima; com um lado junto, na diagonal) |
 | Rolar | Ctrl |
 | Salto com impulso | Shift + Espaço |
 | Beber café (recupera a vida) | Segure Q |
