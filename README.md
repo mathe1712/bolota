@@ -11,7 +11,8 @@ Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro 
 - Café para curar: segure o botão para beber; acertar inimigos enche a xícara, e apanhar no meio derrama o gole
 - Fogueiras para salvar, fagulhas que você perde ao morrer e um mapa interligado com atalho e segredos
 - Níveis com pontos para Força, Defesa, Fôlego e Habilidade
-- Mochila com 7 armas, 10 roupas e 4 habilidades, baús e fabricação com lixo
+- Vila Abandonada: a mesma vila do começo, 100 anos depois, com três lampiões para reacender, bilhetes de quem morava lá e inimigos novos (espantalho, corvo e gosma)
+- Mochila com 8 armas, 11 roupas e 4 habilidades, baús e fabricação com lixo
 - Moedas para juntar e uma lojinha em cada área, com vendedor e item exclusivo próprios
 - 4 chefes com cena de apresentação e diálogo, animação de derrota e baú que cai do céu; depois de vencidos, dá para conversar com o Sapão, a Coruja e o Barão. Final e Nova jornada+
 
