@@ -35,7 +35,7 @@ button:disabled{opacity:.45}
 .bar{height:16px;background:#1a1020;border:3px solid #1a1020;margin-bottom:5px;position:relative;max-width:100%}
 .bar i{position:absolute;inset:0 auto 0 0;display:block;box-shadow:inset 0 3px #ffffff55,inset 0 -3px #0003}
 .bar .lag{background:#f7d58a;transition:width .5s .25s;box-shadow:none}
-#vida{position:relative;width:max-content;margin-bottom:2px}#hpC,#stC,#xpC{display:block;image-rendering:pixelated}#stC{margin:0 0 6px 30px}
+#vida{position:relative;width:max-content;margin-bottom:2px}#hpC,#stC,#xpC{display:block;image-rendering:pixelated}#stC{position:relative;margin:-5px 0 3px 2px}
 #hpT{position:absolute;left:36px;right:0;top:0;height:40px;line-height:38px;text-align:center;font-size:19px;color:#fff;text-shadow:0 2px #1a1020,2px 0 #1a1020,-2px 0 #1a1020,0 -2px #1a1020,2px 2px #1a1020,-2px 2px #1a1020}
 #row{display:flex;gap:16px;font-size:19px;text-shadow:0 2px #1a1020,2px 0 #1a1020,-2px 0 #1a1020,0 -2px #1a1020}
 #row span{display:flex;align-items:center;gap:6px}
@@ -253,7 +253,7 @@ body.mira.joga #c{cursor:var(--mMira,crosshair)}body.mira.joga.bate #c{cursor:va
   <canvas id="c" aria-label="Tela do jogo"></canvas>
   <div id="hud" hidden>
     <div id="vida"><canvas id="hpC" height="20"></canvas><b id="hpT"></b></div>
-    <canvas id="stC" height="10"></canvas>
+    <canvas id="stC" height="18" role="img" aria-label="Fôlego"></canvas>
     <div id="row"><span id="sTea"><canvas id="icTea" width="30" height="28"></canvas></span><span id="sSou"><canvas id="icSpark" width="12" height="12"></canvas><b id="souls"></b></span><span id="sMoe" aria-label="Moedas"><canvas id="icCoin" width="12" height="12"></canvas><b id="moe"></b></span><span id="sHab"><canvas id="icHab" width="23" height="23"></canvas><kbd>F</kbd></span><span id="sCura"><canvas id="icCura" width="17" height="17"></canvas><b id="curaN"></b><kbd>R</kbd></span></div>
   <button id="nvB" aria-label="Nível e atributos"><b id="nvN"></b><canvas id="xpC" width="50" height="8"></canvas><em id="nvP"></em></button></div>
   <div id="boss" hidden><span id="bname"></span><div class="bar"><i class="lag"></i><i class="now"></i></div><div class="bar pos"><i class="now"></i></div></div>
@@ -306,7 +306,7 @@ body.tqn #nvB{width:max-content}body.fala :is(#nvB,#bagB,#pauseB){pointer-events
 body.cena #tq,body:has(#title:not([hidden])) #tq{visibility:hidden}
 /* HUD do celular: a mesma do computador, arrumada em menos altura. Vida e fôlego à esquerda, café do lado, contadores embaixo */
 body.touch #hud{display:grid;grid-template-columns:repeat(6,auto);justify-content:start;align-items:center;gap:1px 9px;left:calc(10px + var(--sl));top:calc(8px + var(--st));width:max-content}
-body.touch #row{display:contents}body.touch #vida{grid-area:1/1/2/-1;margin:0;justify-self:start}body.touch #stC{grid-area:2/1/3/-1;margin:0 0 0 30px;justify-self:start}body.touch #sTea{position:absolute;left:calc(var(--hb,200px) + 4px);top:2px}body.touch.day #sTea{top:-6px}body.touch #row #icTea{margin:0}
+body.touch #row{display:contents}body.touch #vida{grid-area:1/1/2/-1;margin:0;justify-self:start}body.touch #stC{grid-area:2/1/3/-1;margin:-6px 0 -3px 2px;justify-self:start}body.touch #sTea{position:absolute;left:calc(var(--hb,200px) + 4px);top:2px}body.touch.day #sTea{top:-6px}body.touch #row #icTea{margin:0}
 body.touch :is(#nvB,#sSou,#sMoe,#sHab,#sCura){grid-row:3}body.touch #nvB{grid-column:1;width:max-content;font-size:15px;gap:6px;padding:5px 0}body.touch #nvB canvas{width:58px;height:13px;object-fit:fill}body.touch #row :is(#sSou,#sMoe){font-size:16px;gap:3px}body.touch #row :is(#icSpark,#icCoin){width:20px;height:20px}
 body.touch :is(#pauseB,#bagB){top:calc(8px + var(--st))}body.touch #pauseB{right:calc(10px + var(--sr))}body.touch #bagB{right:calc(106px + var(--sr))}body.tqn #bagB{right:calc(68px + var(--sr))}
 #fsB{position:absolute;top:calc(8px + var(--st));right:calc(10px + var(--sr));width:52px;height:50px;padding:0;display:grid;place-items:center}#fsB svg{width:27px;height:27px;fill:#fff3d9}
@@ -2706,6 +2706,11 @@ function xicara(q,v,n,t=null,gota=1,bebe=false){const o=g,K='#1a1020',T=t??0,and
     if(lot){const u=T%2.4,m=Math.round(Math.sin(Math.min(1,u/.5)*Math.PI)*2);if(u<.5){R(22-m,5,m*2+1,1,'#fff');R(22,5-m,1,m*2+1,'#fff')}const w=(T+1.2)%2.4,z=Math.round(Math.sin(Math.min(1,w/.5)*Math.PI)*1);if(w<.5){R(1-z,12,z*2+1,1,'#ffe37a');R(1,12-z,1,z*2+1,'#ffe37a')}}} // xícara cheia pisca
   else if(cheia)for(const x of[7,12]){R(x,4,1,2,'#fff');R(x+1,2,1,2,'#ffffffaa')}
   g=o}
+/* medalhão do fôlego: um par de pulmões que enche e esvazia. Respira devagar parada, rápido enquanto recupera, e fica laranja quando o ar acaba */
+const PULMAO=[['......TT......','......TT......','...LL.TT.LL...','..LLL.TT.LLL..','..LLL.TT.LLL..','..LLLT..TLLL..','..LLL....LLL..','..LLL....LLL..','..LL......LL..','..L........L..'],
+ ['......TT......','...L..TT..L...','..LLL.TT.LLL..','.LLLL.TT.LLLL.','.LLLL.TT.LLLL.','.LLLLT..TLLLL.','.LLLL....LLLL.','.LLLL....LLLL.','.LLLL....LLLL.','..LL......LL..']];
+function pulmoes(q,cheio,sem){const o=g,[fu,cl,Ta,L1,L2,L3]=sem?['#5a2f24','#6e3c2c','#fff0c8','#ffd76e','#f59a4c','#c4642e']:['#1f4632','#2a5a40','#f6ffdc','#dcf59a','#a4dc68','#64a850'];g=q;E(9,9,9,9,'#1a1020');E(9,9,7,7,fu);E(8,7,5,4,cl);
+  PULMAO[cheio].forEach((l,j)=>{for(let i=0;i<14;i++){const c=l[i],esq=i<7,y=4+j;if(c==='T')R(2+i,y,1,1,j===5||i===7?L1:Ta);else if(c==='L'){const fora=l[i+(esq?-1:1)]!=='L',dentro=l[i+(esq?1:-1)]!=='L',topo=PULMAO[cheio][j-1][i]!=='L';R(2+i,y,1,1,topo||esq&&fora&&j<7?L1:dentro&&j>4||!esq&&fora||j>7?L3:L2)}}});g=o}
 let vidaL=1,barT=0;
 function barras(){const dt=Math.min(.1,Math.max(0,time-barT));barT=time;const f=clamp(P.hp/maxHp(),0,1);
   // a perda de vida aparece em amarelo e escorre devagar
@@ -2718,8 +2723,8 @@ function barras(){const dt=Math.min(.1,Math.max(0,time-barT));barT=time;const f=
   {cafB=Math.max(0,cafB-dt);const n=goles(),q=OPT.anim?Math.floor(time*12)/12:null,k=[Math.round(P.caf*12/GOLE),D.teaMax,q].join();if(last.kt!==k){last.kt=k;xicara($('icTea').getContext('2d'),P.caf/GOLE,D.teaMax,q,OPT.anim?clamp((time-cafG)/.3,0,1):1,P.fq>0)}
     if(last.gl!==n){last.gl=n;$('sTea').setAttribute('aria-label',`Café: ${n} ${n===1?'gole':'goles'}`)}}
   if(isDay())return;
-  const fs=clamp(P.sta/maxSt(),0,1),ws=Math.min(cab-15,Math.round(92+D.end*2)),ks=ws+','+Math.round(fs*ws*2);
-  if(last.ks!==ks){last.ks=ks;const c=$('stC');if(c.width!==ws){c.width=ws;c.style.width=ws*2+'px';c.style.height='20px'}const q=c.getContext('2d');q.clearRect(0,0,ws,10);pilula(q,0,0,ws,10,fs,0,['#8cc65a','#c4e678','#5d9a4c','#24352e'])}}
+  const fs=clamp(P.sta/maxSt(),0,1),ws=Math.min(cab-15,Math.round(92+D.end*2)),sem=fs<.22,ar=OPT.anim?Math.sin(time*(sem?11:fs<.99?6.5:2.4))>-.1?1:0:1,ks=[ws,Math.round(fs*ws*2),sem,ar].join();
+  if(last.ks!==ks){last.ks=ks;const c=$('stC'),wt=ws+14;if(c.width!==wt){c.width=wt;c.style.width=wt*2+'px';c.style.height='36px'}const q=c.getContext('2d');q.clearRect(0,0,wt,18);pilula(q,9,4,wt-9,10,fs,0,['#8cc65a','#c4e678','#5d9a4c','#24352e'],8);pulmoes(q,ar,sem)}}
 function barraXp(){const f=D.xp/xpNeed(),k=Math.round(f*100);if(last.kx===k)return;last.kx=k;const q=$('xpC').getContext('2d');q.clearRect(0,0,50,8);pilula(q,0,0,50,8,f,0,['#b48ae0','#dcc2f7','#8a62b8','#2f2444'])}
 function hudItens(){setT('nvN','Nível '+D.lv);barraXp();setT('nvP',D.pts?`+${D.pts}${isT()?'':' (N)'}`:'');
   const id=curaAtual(),n=id?conta(id):0;if(last.ci!==id){last.ci=id;const c=$('icCura'),q=c.getContext('2d');q.clearRect(0,0,17,17);if(id)q.drawImage(icone(id),0,0);$('sCura').style.display=id?'':'none'}setT('curaN',n);
