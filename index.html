@@ -392,7 +392,7 @@ const NW=152,SX=254,MW=536,MH=40,map=new Uint8Array(MW*MH).fill(1),back=new Uint
 const at=(x,y)=>x<0||y<0||x>=MW||y>=MH?1:map[y*MW+x], put=(x,y,v)=>map[y*MW+x]=v;
 const fill=(x0,y0,x1,y1,v,b)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){put(x,y,v);if(b!==undefined)back[y*MW+x]=b}};
 let gateT=-99;
-const flags0=()=>({bar:0,gate:0,v1:0,v2:0,chest:{},pro:0,key:0,cell:0,ladder:0,toad:0,owl:0,fake:0,pan:0,got:{},loja:{},cenas:{},falas:{},papo:{},bau:{},lit:{0:1},tut:{},lamp:{},bil:{},vila:0});
+const flags0=()=>({bar:0,gate:0,v1:0,v2:0,chest:{},pro:0,key:0,cell:0,ladder:0,toad:0,owl:0,fake:0,pan:0,got:{},loja:{},cenas:{},falas:{},papo:{},bau:{},lit:{0:1},tut:{},lamp:{},bil:{},vila:0,qc:{}});
 let F=flags0();
 const isDay=()=>!F.pro; // prólogo: a aventura ensolarada antes da queda
 let nf=0,cutGo=false,coin=0,quiet=false;
@@ -1403,10 +1403,14 @@ let friends=[];
 function spawnDay(){mobs=DMOBS.map(s=>mob('geleca',s[0]*T+8,s[1]*T));shots=[];pots=DPOTS.map(p=>({x:p[0]*T+8,y:p[1]*T}));boss=mkBoss('barao');if(F.bar){boss.st='kneel';boss.semBrasa=1;if(F.bau.barao)boss.x=F.bau.barao+(F.bau.barao>(238+DV)*T?-58:58);if(F.chest.c18!==undefined)setTimeout(falaDoBarao,900)}}
 function spawn(){if(isDay())return spawnDay();mobs=SPAWN.filter(s=>s[0]!=='panela'||!F.pan).map(s=>mob(s[0],s[1]*T+8,s[2]*T,s[3]));shots=[];pots=POTS.map(p=>({x:p[0]*T+8,y:p[1]*T}));boss=null;
   if(!F.toad)boss=mkBoss('toad');}
-function mkBoss(type){if(type==='sombra')return{type,isBoss:1,hp:1,max:1,w:56,h:84,x:(240+DV)*T,y:26*T,name:'O Sono, Devorador de Dias',dmg:36,souls:0,vx:0,vy:0,face:-1,st:'idle',t:0,pos:0,flash:0,an:0,vis:0,gr:true,on:false,ph:1,sq:1};
-  if(type==='barao')return{type,isBoss:1,hp:210,max:210,w:20,h:30,x:(241+DV)*T,y:26*T,name:'Barão Fuligem, o Malvadão',dmg:18,souls:0,vx:0,vy:0,face:-1,st:'wait',t:0,pos:0,flash:0,an:0,vis:0,gr:true,on:false,ph:1,sq:1,last:''};
+/* depois de 3 derrotas para o mesmo chefe ele cansa: 12% menos vida, 15% menos dano e respira um tiquinho mais entre os golpes.
+   É um degrau só: perder mais vezes não deixa mais fácil. F.qc conta as derrotas de cada chefe */
+const CANSA=3,cansado=t=>(F.qc[t]|0)>=CANSA;
+function mkBoss(type){const can=cansado(type),kv=can?.88:1,kd=can?.85:1,folga=can?1.2:1;
+  if(type==='sombra')return{type,isBoss:1,hp:1,max:1,w:56,h:84,x:(240+DV)*T,y:26*T,name:'O Sono, Devorador de Dias',dmg:36,souls:0,vx:0,vy:0,face:-1,st:'idle',t:0,pos:0,flash:0,an:0,vis:0,gr:true,on:false,ph:1,sq:1};
+  if(type==='barao')return{type,isBoss:1,folga,hp:210*kv,max:210*kv,w:20,h:30,x:(241+DV)*T,y:26*T,name:'Barão Fuligem, o Malvadão',dmg:18*kd,souls:0,vx:0,vy:0,face:-1,st:'wait',t:0,pos:0,flash:0,an:0,vis:0,gr:true,on:false,ph:1,sq:1,last:''};
   const k=1+D.ng*.6,o=type==='toad'?{hp:520,w:50,h:38,x:91*T,y:26*T,name:'Sapão Rabugento, Porteiro do Mosteiro',dmg:30,souls:400}:{hp:740,w:26,h:42,x:16*T,y:17*T,name:'Dona Insônia, a Coruja que Nunca Dorme',dmg:28,souls:900};
-  return{type,isBoss:1,...o,hp:o.hp*k,max:o.hp*k,dmg:o.dmg*(1+D.ng*.3),vx:0,vy:0,face:type==='toad'?-1:1,st:'wait',t:0,pos:0,flash:0,an:0,vis:0,gr:true,on:false,ph:1,sq:1,ton:0,last:'',alt:0}}
+  return{type,isBoss:1,folga,...o,hp:o.hp*k*kv,max:o.hp*k*kv,dmg:o.dmg*(1+D.ng*.3)*kd,vx:0,vy:0,face:type==='toad'?-1:1,st:'wait',t:0,pos:0,flash:0,an:0,vis:0,gr:true,on:false,ph:1,sq:1,ton:0,last:'',alt:0}}
 
 /* ================= física ================= */
 const sol=v=>v===1||v===5;
@@ -1454,6 +1458,7 @@ function hitPlayer(dmg,sx,o={}){
   P.hp-=dmg;P.flash=.12;S.hurt();shake=5;stop=.07;puff(P.x,P.y-10,10,['#e2574c','#fff3d9'],90);dnum(P.x-4,P.y-28,dmg,'#ff8a7a');
   P.vx=-sgn(sx-P.x)*130;P.vy=-110;P.inv=.75;P.brk=0;derrama();set('hurt');if(P.hp<=0)die();return'hit'}
 function die(){if(isDay()&&boss&&boss.type==='sombra'){P.hp=0;set('dead');S.dead();slow=0;shots=[];fall();return}
+  if(boss&&boss.on&&boss.st!=='gone'){F.qc[boss.type]=(F.qc[boss.type]|0)+1;if(isDay())store()}
   if(isDay()){P.hp=0;set('dead');S.dead();const px=P.x/T,x=F.lit[5]&&px>CT+100?221+DV:[157+VL,CT+1,CT+14,CT+23,CT+36,CT+49,CT+67,CT+79,CT+92,CT+102].filter(v=>v<=px+.5).pop()||157+VL;setTimeout(()=>{big('Opa!','Tente de novo, herói');fade(()=>{P=newP(x*T,26*T);spawn();snap();mode='play'});setTimeout(()=>big(),1300)},900);return}
   P.hp=0;set('dead');slow=.8;S.dead();D.deaths++;drop=D.souls>0?{x:P.safe.x,y:P.safe.y,v:D.souls}:drop;D.souls=0;store();
   setTimeout(()=>big('Você cochilou','Suas fagulhas ficaram onde você caiu'),700);
@@ -1555,7 +1560,7 @@ function updBaron(b,dt){b.t+=dt;b.an+=dt;b.flash-=dt;const dx=P.x-b.x,go=s=>{b.s
   if(!b.on){if(b.st==='wait'&&P.x>(230+DV)*T&&P.gr&&P.st!=='dead'){if(F.falas.barao||OPT.cena)return entraChefe();F.falas.barao=1;talk('Barão Fuligem',FALAS.barao.l.filter((_,i)=>i!==2).map(l=>l.t),entraChefe)}return}
   b.pos=Math.max(0,b.pos-6*dt);
   switch(b.st){
-    case'idle':b.face=sgn(dx);b.vx=Math.abs(dx)>90?b.face*40:0;if(b.t>1&&P.st!=='dead'){const k=b.last==='throwT'?'dashT':'throwT';b.last=k;b.vx=0;go(k)}break;
+    case'idle':b.face=sgn(dx);b.vx=Math.abs(dx)>90?b.face*40:0;if(b.t>b.folga&&P.st!=='dead'){const k=b.last==='throwT'?'dashT':'throwT';b.last=k;b.vx=0;go(k)}break;
     case'throwT':if(b.t>.55){for(let i=0;i<3;i++)shots.push({x:b.x+b.face*8,y:b.y-26,vx:b.face*(50+i*48),vy:-190,dm:18,k:'soot',c:'#4b3f5c',l:4,t:0,grav:420});S.swing();go('rec')}break;
     case'dashT':b.face=b.t<.4?sgn(dx):b.face;if(b.t>.65){S.heavy();go('dash')}break;
     case'dash':b.vx=b.face*240;if(!b.did&&hitPlayerBox(b.x+b.face*10,b.y,26,26,18,b)!=='miss')b.did=1;if(b.st==='dash'&&(b.t>.5||b.wall)){go('rec')}break;
@@ -1632,7 +1637,7 @@ const USES=[
  {on:()=>!F.toad&&near(71*T,26*T,22)&&P.x<71*T,l:'Atravessar a névoa',f:()=>fade(()=>{P.x=74*T;P.vx=0;entraChefe()})},
  {on:()=>!F.owl&&near(40*T+8,17*T,26)&&P.x>39*T,l:'Atravessar a névoa',f:()=>fade(()=>{P.x=36*T;P.vx=0;P.face=-1;boss=mkBoss('owl');entraChefe()})},
 ];
-function startBoss(est,natural){boss.on=true;boss.st=est||'idle';boss.t=-.6;shots=[];$('bname').textContent=boss.name;const e=$('boss');e.classList.remove('enche');void e.offsetWidth;e.classList.add('enche');if(!natural)snap()}
+function startBoss(est,natural){boss.on=true;boss.st=est||'idle';boss.t=-.6;shots=[];$('bname').textContent=boss.name;const e=$('boss');e.classList.remove('enche');void e.offsetWidth;e.classList.add('enche');if(!natural)snap();if(F.qc[boss.type]===CANSA)tipMsg(boss.name.split(',')[0]+' se cansou de tanto lutar: está com um pouco menos de força.',4)}
 /* ================= cena da cela: os guardas perdem a chave =================
    Dois guardas sonâmbulos entram para vigiar, um cochila, o outro esbarra nele e a chave voa. Ninguém percebe. */
 let CN=null;
@@ -1818,11 +1823,12 @@ const FALAS={
   {t:'Obrigado por abrir a porta, bolotinha. Vou começar pelos seus dias.',q:b=>[b.x+b.face*4,b.y-60,2.5],ao(){S.risada(120)},g(b,s,m,I){I.tv=1.78+Math.min(.34,s*.5)+m*.02}}]}
 };
 const BORDAO={barao:['Muahaha! Voltou para apanhar mais?','Você é teimosa como uma semente!','A brasa continua sendo minha!'],toad:['Croac! Você de novo?','Já falei que ninguém passa!','Volte daqui a cem anos!'],owl:['Ainda sem sono? Que bom.','A noite é bem comprida, bolotinha.','Contei mais mil carneirinhos.']};
+const BOCEJO={barao:'Arf… essa sua teimosia me cansa!',toad:'Croac… de novo? Minhas pernas já doem…',owl:'Minhas asas… estão pesando um pouco.'};
 function entraChefe(){const b=boss,c=CENAS[b.type],curto=!!F.falas[b.type];F.cenas[b.type]=1;
   if(!OPT.cena){if(b.type==='sombra'){S.slam();S.croak();shake=10}else if(b.type==='toad')S.croak();else if(b.type==='owl')S.hoot();startBoss();return}
   mode='intro';shots=[];set('idle');P.vx=0;P.vy=0;P.leap=false;P.mira=undefined;P.face=sgn(b.x-P.x);b.on=false;b.face=-P.face;camTo(1);quiet=true;
   IN={b,c,curto,t:0,i:0,ev:[...(curto?c.evc:c.ev)].sort((a,b)=>a[0]-b[0]),dur:curto?2.1:c.dur,tc:curto?.3:c.card,susto:curto?9:c.susto,x0:b.x,lado:b.face,f:[cam.x+W/2,cam.y+H*.44,1],rel:0,ox:0,vai:0};
-  const[n,q]=b.name.split(', ');$('cN').textContent=n;const bd=curto&&BORDAO[b.type];$('cS').textContent=bd?'“'+bd[Math.floor(rnd(bd.length))]+'”':q[0].toUpperCase()+q.slice(1);$('cP').textContent=isT()?'Toque para pular':'E para pular';
+  const[n,q]=b.name.split(', ');$('cN').textContent=n;const bd=curto&&(cansado(b.type)?[BOCEJO[b.type]]:BORDAO[b.type]);$('cS').textContent=bd?'“'+bd[Math.floor(rnd(bd.length))]+'”':q[0].toUpperCase()+q.slice(1);$('cP').textContent=isT()?'Toque para pular':'E para pular';
   const e=$('cine');e.style.setProperty('--cc',c.cor);e.className='';e.hidden=false;void e.offsetWidth;e.className='on';document.body.classList.add('cena');c.upd(b,0,IN)}
 // o chefe começa a falar: a caixa de conversa abre e o relógio da cena espera
 function comecaFala(I,fl){I.fl=fl;I.linha=-1;$('cine').classList.add('fala');$('cP').textContent=isT()?'Pular a cena':'Esc pula a cena';talk(fl.n,fl.l.map(l=>l.t),()=>{I.vai=0;I.tv=undefined;if(fl.vai)I.t=fl.vai;P.st='idle';F.falas[I.b.type]=1;$('cine').classList.remove('fala');$('cP').textContent=isT()?'Toque para pular':'E para pular'},{cena:1})}
@@ -2146,7 +2152,7 @@ function updBoss(b,dt){
   if(b.st==='stun'){b.vx=0;b.ton=0;b.sq=.85;if(b.t>2.6){b.sq=1;go('idle')}}
   else if(b.st==='rage'){b.sq=1+Math.sin(b.t*30)*.06;if(b.t>1.1){b.sq=1;go('idle')}}
   else if(b.type==='toad')switch(b.st){
-    case'idle':b.vx=0;b.face=sgn(dx);b.sq=1+Math.sin(b.an*4)*.03;if(b.t>.75*fast&&P.st!=='dead'){
+    case'idle':b.vx=0;b.face=sgn(dx);b.sq=1+Math.sin(b.an*4)*.03;if(b.t>.75*fast*b.folga&&P.st!=='dead'){
       let o=ad<80?['ton','hop','ton','hop']:['hop','bub','hop','bub'];o=o.filter(k=>k!==b.last||Math.random()<.35);const k=o[rnd(o.length)|0]||'hop';b.last=k;b.n=k==='hop'&&b.ph===2?3:1;go(k+'T')}break;
     case'hopT':b.sq=1-Math.min(.3,b.t*.6);if(b.t>.5*fast){b.sq=1.2;b.vy=-330;b.vx=clamp(P.x-b.x,-170,170)/.72;b.gr=false;go('air');S.croak()}break;
     case'air':b.sq=1.12;if(b.gr){b.sq=.7;b.vx=0;S.slam();shake=9;puff(b.x,b.y,24,['#d9d3c4','#a9a3b8'],130);
@@ -2157,7 +2163,7 @@ function updBoss(b,dt){
     case'ton':b.ton=Math.sin(Math.min(1,b.t/.42)*Math.PI)*100;if(!b.did&&b.ton>10){if(hitPlayerBox(b.x+b.face*(20+b.ton/2),b.y-6,b.ton,14,b.dmg*.8,b)!=='miss')b.did=1}if(b.st==='ton'&&b.t>.42){b.ton=0;go('land');b.sq=1;b.n=1}break;
     case'bubT':b.sq=1+b.t*.2;if(b.t>.6*fast){const n=b.ph===2?5:3;for(let i=0;i<n;i++)shoot(b.x+b.face*24,b.y-22,(b.face>0?0:Math.PI)+(i-(n-1)/2)*.3,rnd(55,85),b.dmg*.5,'bub','#a9e4e0',{l:5});S.tea();b.n=1;go('land');b.sq=.9}break;
   }else switch(b.st){
-    case'idle':{b.face=sgn(dx);const w=ad>60?sgn(dx)*55:ad<34?-sgn(dx)*40:0;b.vx=lerp(b.vx,w,.1);if(b.t>.6*fast&&P.st!=='dead'){let o=ad<75?['sl','sl','dv','fan']:['dv','fan','sl',b.ph===2?'rain':'dv'];if(b.ph===2)o.push('rain','sl');o=o.filter(k=>k!==b.last||Math.random()<.3);const k=o[rnd(o.length)|0]||'sl';b.last=k;b.n=b.ph===2?3:2;b.vx=0;go(k+'T')}break}
+    case'idle':{b.face=sgn(dx);const w=ad>60?sgn(dx)*55:ad<34?-sgn(dx)*40:0;b.vx=lerp(b.vx,w,.1);if(b.t>.6*fast*b.folga&&P.st!=='dead'){let o=ad<75?['sl','sl','dv','fan']:['dv','fan','sl',b.ph===2?'rain':'dv'];if(b.ph===2)o.push('rain','sl');o=o.filter(k=>k!==b.last||Math.random()<.3);const k=o[rnd(o.length)|0]||'sl';b.last=k;b.n=b.ph===2?3:2;b.vx=0;go(k+'T')}break}
     case'slT':if(b.t<.3)b.face=sgn(dx);b.vx=ad>40?b.face*40:0;if(b.t>.46*fast){b.vx=b.face*(ad>50?260:150);S.swing();go('sl')}break;
     case'sl':b.vx*=Math.pow(.01,dt);if(!b.did&&melee(b,46,34,{m:.85})!=='miss')b.did=1;if(b.st==='sl'&&b.t>.17){if(--b.n>0){b.face=sgn(dx);go('slT',.18)}else go('rec')}break;
     case'rec':b.vx=0;if(b.t>.7*fast)go('idle');break;
