@@ -14,9 +14,9 @@ Bolota, uma cavaleirinha com capacete de bolota, precisa atravessar um mosteiro 
 - Depois de 3 derrotas para o mesmo chefe, ele cansa e fica um pouquinho mais fraco
 - Segunda fase, o Bosque Sem Folhas: começa atrás do castelo, com galhos que quebram, folhas secas que acordam os inimigos, esquilos, aranhas, tocos rolantes e o Sopro, um ladrão de velas
 - Vila Abandonada: a mesma vila do começo, 100 anos depois, com três lampiões para reacender, bilhetes de quem morava lá e inimigos novos (espantalho, corvo e gosma)
-- Mochila com 9 armas, 12 roupas e 5 habilidades, baús e fabricação com lixo
+- Mochila com 9 armas, 12 roupas e 6 habilidades, baús e fabricação com lixo
 - Moedas para juntar e uma lojinha em cada área, com vendedor e item exclusivo próprios
-- 4 chefes com cena de apresentação e diálogo, animação de derrota e baú que cai do céu; depois de vencidos, dá para conversar com o Sapão, a Coruja e o Barão. Final e Nova jornada+
+- 5 chefes com cena de apresentação e diálogo, animação de derrota e baú que cai do céu; depois de vencidos, dá para conversar com o Sapão, a Coruja, o Barão e o Torrão. Final e Nova jornada+
 
 ## Controles
 
